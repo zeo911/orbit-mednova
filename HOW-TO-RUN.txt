@@ -1,0 +1,189 @@
+ORBIT MEDNOVA - HOW TO RUN THE WEBSITE
+======================================
+
+WHAT IS IN THIS FOLDER
+----------------------
+  index.html       Main page (hero with the 3D head & neck model)
+  head-neck.html   Interactive Head & Neck 3D / AR page
+  logo.svg         The Orbit MedNova logo (also used as the browser-tab icon)
+  serve.ps1        Small local web server for Windows (optional)
+  HOW-TO-RUN.txt   This file
+
+
+DEPENDENCIES - NOTHING TO INSTALL
+---------------------------------
+The site is plain HTML, CSS and JavaScript. There is no npm, no build step
+and nothing to install.
+
+It loads two things from the internet when the page opens:
+  - Three.js 0.160.0 (the 3D engine) from cdn.jsdelivr.net
+  - The "Plus Jakarta Sans" font from Google Fonts
+
+So you only need:
+  1. A modern browser: Chrome, Edge, Firefox or Safari (latest version)
+  2. An internet connection the first time you open the page
+
+
+OPTION 1 - OPEN IT DIRECTLY (simplest)
+--------------------------------------
+  1. Open the folder in File Explorer.
+  2. Double-click index.html. It opens in your default browser.
+  3. Click "Explore in 3D" or the 3D head to go to the Head & Neck page.
+
+  Note: this works in Chrome / Edge / Firefox. It does NOT work inside the
+  Claude app's preview pane when you open the file from disk - that pane shows
+  a standalone copy, so links between pages show "about:blank#blocked".
+  Use Option 2 there instead.
+
+
+OPTION 2 - RUN A LOCAL WEB SERVER (recommended)
+-----------------------------------------------
+This is how the site behaves when it is online, and all links work.
+
+  A) With the included PowerShell script (Windows, nothing to install)
+     1. Open PowerShell in this folder
+        (in File Explorer: click the address bar, type  powershell  and press Enter).
+     2. Run:
+            powershell -ExecutionPolicy Bypass -File serve.ps1
+     3. Open  http://localhost:5173  in your browser.
+     4. To stop the server, press Ctrl+C in the PowerShell window.
+
+     To use another port:
+            powershell -ExecutionPolicy Bypass -File serve.ps1 -Port 8080
+
+  B) With Python (if you have it installed - https://www.python.org/downloads/)
+            python -m http.server 5173
+     then open  http://localhost:5173
+
+  C) With Node.js (if you have it installed - https://nodejs.org/)
+            npx serve -l 5173
+     then open  http://localhost:5173
+
+  D) In VS Code
+     Install the "Live Server" extension, right-click index.html and
+     choose "Open with Live Server".
+
+
+QR CODE - OPEN HEAD & NECK ON YOUR PHONE
+----------------------------------------
+The main page (dark "Put a skull on your desk" box near the bottom) shows a
+QR code. Scanning it opens the Head & Neck page. The Head & Neck page shows
+one too, inside the "View in AR" message on computers.
+
+The code is made automatically from the address the site is opened from,
+so it only works on a phone when that address is reachable from the phone:
+
+  - Opened as  http://localhost:...  -> only works on this computer
+                                        (the page tells you this)
+  - Opened over Wi-Fi (below)        -> works on phones on the same Wi-Fi
+                                        (3D works; AR needs https, so no AR)
+  - Opened from your online site     -> works everywhere, AR included
+
+"Download QR code" saves it as an .svg image you can print or add to slides.
+
+  Test it on your home Wi-Fi (no administrator rights needed):
+    1. Open PowerShell in this folder.
+    2. Run:
+            powershell -ExecutionPolicy Bypass -File serve.ps1 -Lan
+    3. It prints a line like  http://192.168.1.2:5173/  - open THAT
+       address in the browser on this computer (not localhost).
+    4. Scroll to the QR code and scan it with your phone. The phone must be
+       on the same Wi-Fi / router as the computer.
+       (Or just type  http://192.168.1.2:5173/head-neck.html  on the phone.)
+
+    If the phone says "can't reach this page":
+      - If Windows Firewall shows a pop-up, click "Allow".
+      - Windows blocks incoming connections on networks marked "Public".
+        Settings -> Network & internet -> your connection (Wi-Fi or
+        Ethernet) -> set "Network profile type" to "Private", then try again.
+      - Check the phone isn't on mobile data or a guest Wi-Fi.
+      - Some routers block devices from talking to each other
+        (common on public/guest Wi-Fi) - use Option 3 instead.
+
+
+OPTION 3 - PUT IT ONLINE (needed for AR on a phone)
+---------------------------------------------------
+Augmented reality (the "View in AR" button) needs the site on HTTPS.
+Any static host works. Two free, easy ones:
+
+  Netlify Drop
+    1. Go to https://app.netlify.com/drop
+    2. Drag this whole folder onto the page.
+    3. You get an https:// link - open it on your phone.
+
+  GitHub Pages
+    1. Create a GitHub repository and upload these files.
+    2. Settings -> Pages -> Source: "Deploy from a branch" -> main / root.
+    3. Your site appears at https://<your-name>.github.io/<repo-name>/
+
+
+CAMERA MODE (model floating in your real room)
+----------------------------------------------
+  When you open head-neck.html on a phone, it offers "Open camera".
+  The back camera fills the screen and the head & neck floats in front of
+  you. Move or turn the phone and the model stays in place, as if it were
+  really in the room. Drag with one finger to turn it, pinch to resize it,
+  and tap "Bring it in front of me" if you lose it. Tap parts to identify
+  them, as usual.
+    - Works on Android and iPhone (iPhone also asks for "Motion" access - allow it).
+    - On a computer, the "Camera" button in the top bar uses your webcam.
+    - Needs https (online site) or http://localhost. It will NOT work on a
+      phone over plain Wi-Fi http://192.168... - put the site online instead.
+    - On Android phones with AR support you also get "Place on a table (AR)",
+      which pins the model to a real surface.
+
+
+USING AR
+--------
+  Android (Chrome, phones with "Google Play Services for AR") and WebXR
+  headsets such as Meta Quest Browser - full AR:
+    open head-neck.html -> tap "View in AR" -> move the phone slowly over a
+    table or floor until a blue ring appears -> tap to place the model.
+    Then:
+      - Tap a structure        -> its name, description and clinical note
+      - Tap the floor          -> move the model there
+      - Pinch with 2 fingers   -> make it bigger or smaller
+      - Twist with 2 fingers   -> rotate it
+      - Buttons at the bottom  -> rotate, resize, explode, show/hide layers
+
+  iPhone / iPad (Safari) - Apple Quick Look:
+    open head-neck.html -> choose the layers you want in the Layers panel ->
+    tap "View in AR". The page builds the model and opens it in Apple's AR
+    viewer, where you can place, move, pinch and rotate it. Tapping parts for
+    labels and switching layers only work in the web page, not inside Quick
+    Look. (Tip: hide layers first to place e.g. only the skeleton.)
+
+  Desktop computers: you get the 3D view instead.
+
+  AR on a phone needs the site online over https (see Option 3).
+
+
+TROUBLESHOOTING
+---------------
+  The 3D model does not appear / spinner never stops
+    -> Check your internet connection (Three.js loads from the internet).
+    -> Make sure WebGL is on: visit https://get.webgl.org
+
+  "about:blank#blocked" when clicking a link
+    -> You opened the file inside a preview pane. Use Option 1 in a real
+       browser, or Option 2.
+
+  serve.ps1 says "Access denied" or the port is in use
+    -> Try another port:  -Port 8080
+    -> Close any other program already using port 5173.
+
+  "running scripts is disabled on this system"
+    -> Use the exact command above (it includes -ExecutionPolicy Bypass),
+       which only allows this one script to run.
+
+  The "View in AR" button only shows a message
+    -> Your device or browser does not support WebXR AR (see "Using AR").
+
+
+EDITING THE CONTENT
+-------------------
+  - Colors: the :root section at the top of the <style> block in each page.
+  - Structure names, descriptions and clinical notes: the INFO list inside the
+    <script> that starts with "Orbit - procedural Head & Neck anatomy model".
+    It appears in both index.html and head-neck.html - edit both.
+  - Model colors: the MAT list in the same script, in both pages.

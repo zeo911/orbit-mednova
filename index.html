@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <title>Orbit MedNova — AR Anatomy Lab</title>
+  <meta name="description" content="Orbit MedNova is an augmented-reality anatomy lab. Place 3D anatomy in your room, peel it layer by layer and test yourself." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+/* Orbit — shared design tokens & components */
+:root {
+  --sand: #cdc3ad;
+  --sand-2: #c3b89f;
+  --sand-3: #b6aa8e;
+  --paper: #e4ddcc;
+  --ink: #1b2230;
+  --ink-2: #3a3f48;
+  --muted: #6a645a;
+  --line: rgba(40, 32, 20, 0.14);
+  --blue: #2a72e0;
+  --blue-2: #5a9fe6;
+  --sky: #55c6ff;
+  --orange: #ee7418;
+  --orange-2: #ff9a3c;
+  --glass: rgba(236, 230, 214, 0.42);
+  --glass-strong: rgba(232, 226, 210, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --shadow: 0 10px 40px -12px rgba(60, 45, 20, 0.35);
+  --radius: 18px;
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--sand);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- Nav ---------- */
+.nav {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 18px auto 0;
+  max-width: 1240px;
+  width: calc(100% - 32px);
+  padding: 10px 10px 10px 18px;
+  border-radius: 999px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.02em; color: var(--blue); }
+.brand svg { width: 36px; height: 36px; }
+.nav-links { display: flex; gap: 26px; margin-left: auto; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.nav-links a { position: relative; padding: 6px 0; transition: color .2s; }
+.nav-links a:hover, .nav-links a.active { color: var(--blue); }
+.nav-links a.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px; background: var(--blue); }
+.nav .btn { margin-left: 8px; }
+.nav-burger { display: none; margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.4); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 20px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; letter-spacing: -0.005em;
+  border: 1.5px solid transparent; white-space: nowrap;
+  transition: transform .15s ease, box-shadow .2s ease, background .2s ease, border-color .2s;
+}
+.btn svg { width: 17px; height: 17px; flex: none; }
+.btn:active { transform: translateY(1px) scale(.99); }
+.btn-primary { color: #fff; background: linear-gradient(135deg, var(--blue-2), var(--blue)); box-shadow: 0 8px 22px -8px rgba(44, 107, 224, .75), inset 0 1px 0 rgba(255,255,255,.35); }
+.btn-primary:hover { box-shadow: 0 12px 28px -8px rgba(44, 107, 224, .9), inset 0 1px 0 rgba(255,255,255,.35); transform: translateY(-1px); }
+.btn-orange { color: #fff; background: linear-gradient(135deg, var(--orange-2), var(--orange)); box-shadow: 0 8px 22px -8px rgba(238, 116, 24, .7); }
+.btn-orange:hover { transform: translateY(-1px); }
+.btn-ghost { border-color: rgba(27, 34, 48, .55); background: rgba(255,255,255,.12); }
+.btn-ghost:hover { background: rgba(255,255,255,.45); border-color: var(--ink); }
+.btn-sm { height: 36px; padding: 0 15px; font-size: 13px; }
+.btn-icon { width: 36px; padding: 0; }
+
+.eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.eyebrow svg { width: 18px; height: 18px; color: var(--ink-2); }
+
+.grad-blue { background: linear-gradient(100deg, #2f7cf0 0%, #2a5fd0 60%, #3b8df5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.grad-orange { background: linear-gradient(100deg, #f28a1e 0%, #e9650f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,.55); border: 1px solid var(--glass-border); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex; flex-direction: column; gap: 4px;
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+    padding: 12px; border-radius: 20px;
+    background: var(--glass-strong); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--shadow);
+  }
+  .nav-links.open a { padding: 10px 12px; }
+  .nav-burger { display: inline-grid; place-items: center; }
+  .nav .btn.nav-cta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+  </style>
+  <style>
+    body { background: radial-gradient(1200px 800px at 72% 30%, #d6cdb8 0%, var(--sand) 55%, #c2b79e 100%); overflow-x: hidden; }
+
+    /* ---------- Hero ---------- */
+    .hero { position: relative; min-height: min(100vh, 900px); display: flex; flex-direction: column; isolation: isolate; }
+    .hero-inner { position: relative; z-index: 3; flex: 1; display: flex; align-items: center; max-width: 1240px; width: calc(100% - 32px); margin: 0 auto; padding: 40px 0 90px; pointer-events: none; }
+    .hero-copy { max-width: 580px; pointer-events: auto; }
+    .hero h1 { margin: 18px 0 18px; font-size: clamp(38px, 4.9vw, 64px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; }
+    .hero h1 span { display: block; padding-bottom: .06em; }
+    .lede { font-size: 17px; line-height: 1.6; color: var(--ink-2); max-width: 470px; margin: 0 0 28px; }
+
+    .search { display: flex; align-items: center; gap: 8px; width: min(100%, 440px); height: 52px; padding: 6px 6px 6px 20px; border-radius: 999px; background: linear-gradient(90deg, #353b45 0%, #4a5568 55%, #4f8fe0 100%); box-shadow: 0 14px 30px -14px rgba(20, 30, 60, .6); }
+    .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 14px; }
+    .search input::placeholder { color: rgba(255,255,255,.62); }
+    .search button { width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; background: linear-gradient(135deg, var(--orange-2), var(--orange)); color: #fff; box-shadow: 0 6px 16px -6px rgba(238,116,24,.9); }
+    .search button svg { width: 18px; height: 18px; }
+    .search:focus-within { box-shadow: 0 0 0 3px rgba(79,151,238,.35), 0 14px 30px -14px rgba(20, 30, 60, .6); }
+
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 34px; }
+
+    .stats { display: flex; gap: 0; max-width: 520px; }
+    .stat { flex: 1; padding: 0 22px; border-left: 1px solid var(--line); }
+    .stat:first-child { padding-left: 0; border-left: 0; }
+    .stat b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; }
+    .stat span { font-size: 12px; color: var(--muted); }
+
+    .hero-foot { position: absolute; z-index: 3; left: 0; right: 0; bottom: 26px; max-width: 1240px; width: calc(100% - 32px); margin: 0 auto; display: flex; gap: 60px; font-size: 12px; color: var(--muted); pointer-events: none; }
+    .hero-foot .live { display: inline-flex; align-items: center; gap: 8px; }
+    .hero-foot .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue-2); box-shadow: 0 0 0 0 rgba(79,151,238,.6); animation: ping 2s infinite; }
+    .hero-foot .caps { letter-spacing: .14em; font-weight: 700; }
+    @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(79,151,238,.6); } 80%, 100% { box-shadow: 0 0 0 10px rgba(79,151,238,0); } }
+
+    .hero-visual { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; width: 64%; }
+    .hero-visual::before { content: ''; position: absolute; inset: 8% 6% 4% 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(85,198,255,.42), rgba(255,154,60,.12) 55%, transparent 75%); filter: blur(14px); }
+    #circuit { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .9; }
+    #heroCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: pan-y; }
+    #heroCanvas:active { cursor: grabbing; }
+    .scan-frame { position: absolute; inset: 14% 12% 10% 22%; pointer-events: none; }
+    .scan-frame i { position: absolute; width: 34px; height: 34px; border: 2px solid rgba(44,107,224,.55); }
+    .scan-frame i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 12px 0 0 0; }
+    .scan-frame i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 12px 0 0; }
+    .scan-frame i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 12px; }
+    .scan-frame i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-radius: 0 0 12px 0; }
+    .scan-line { position: absolute; left: 6%; right: 6%; height: 2px; top: 10%; background: linear-gradient(90deg, transparent, rgba(79,151,238,.85), transparent); box-shadow: 0 0 14px rgba(79,151,238,.8); animation: scan 5.5s ease-in-out infinite; }
+    @keyframes scan { 0%, 100% { top: 6%; opacity: 0; } 10%, 90% { opacity: 1; } 50% { top: 92%; } }
+
+    .ar-badge { position: absolute; top: 15%; right: 13%; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+    .ar-badge .chip { background: rgba(255,255,255,.6); }
+    .layer-chip { font-variant-numeric: tabular-nums; }
+
+    .anchors { position: absolute; inset: 0; pointer-events: none; }
+    .anchor { position: absolute; left: 0; top: 0; will-change: transform, opacity; transition: opacity .25s; }
+    .anchor .pin { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; border: 2px solid var(--blue); box-shadow: 0 0 0 4px rgba(44,107,224,.18); }
+    .anchor .stem { position: absolute; top: -1px; height: 1.5px; width: 56px; background: linear-gradient(90deg, rgba(44,107,224,.8), rgba(44,107,224,.25)); }
+    .anchor .tag { position: absolute; top: -15px; white-space: nowrap; padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.72); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 18px -8px rgba(40,30,10,.4); }
+    .anchor .tag small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); margin-top: 1px; }
+    .anchor.right .stem { left: 6px; } .anchor.right .tag { left: 62px; }
+    .anchor.left .stem { right: 6px; transform: scaleX(-1); } .anchor.left .tag { right: 62px; }
+
+    .drag-hint { position: absolute; bottom: 70px; right: 8%; font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; pointer-events: none; }
+    .drag-hint svg { width: 16px; height: 16px; }
+
+    /* ---------- Sections ---------- */
+    section { position: relative; }
+    .wrap { max-width: 1240px; width: calc(100% - 32px); margin: 0 auto; }
+    .sec { padding: 110px 0; }
+    .sec-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 44px; flex-wrap: wrap; }
+    .sec-head h2 { margin: 12px 0 0; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 800; max-width: 640px; }
+    .sec-head p { margin: 0; max-width: 420px; color: var(--ink-2); line-height: 1.6; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .step { position: relative; padding: 28px; border-radius: 24px; overflow: hidden; min-height: 260px; display: flex; flex-direction: column; }
+    .step .num { font-size: 13px; font-weight: 800; color: var(--blue); letter-spacing: .1em; }
+    .step h3 { margin: auto 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+    .step p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+    .step .art { position: absolute; top: 22px; right: 22px; width: 96px; height: 96px; }
+
+    .regions { display: grid; grid-template-columns: 1.4fr 1fr 1fr; grid-auto-rows: 210px; gap: 18px; }
+    .region { position: relative; padding: 24px; border-radius: 24px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; transition: transform .25s ease, box-shadow .25s; }
+    .region:hover { transform: translateY(-3px); }
+    .region h3 { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
+    .region p { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; max-width: 300px; }
+    .region .meta { display: flex; justify-content: space-between; align-items: center; }
+    .region svg.ico { position: absolute; right: -10px; bottom: -10px; width: 150px; height: 150px; opacity: .22; color: var(--ink); }
+    .region.live { grid-row: span 2; color: #fff; background: radial-gradient(500px 300px at 80% 10%, rgba(127,196,255,.45), transparent 60%), linear-gradient(160deg, #213049 0%, #1a2232 70%); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 30px 60px -30px rgba(20,30,60,.7); }
+    .region.live p { color: rgba(255,255,255,.75); max-width: 360px; }
+    .region.live h3 { font-size: 30px; }
+    .region.live svg.ico { opacity: .9; color: var(--sky); width: 260px; height: 260px; right: 10px; bottom: 10px; }
+    .chip.live-chip { background: rgba(79,151,238,.2); color: #cfe6ff; border-color: rgba(127,196,255,.35); }
+    .chip.soon { background: rgba(255,255,255,.35); color: var(--muted); }
+    .region.soon-card { background: rgba(255,255,255,.22); border: 1px dashed rgba(40,32,20,.22); }
+    .region.live .btn { align-self: flex-start; }
+
+    .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .feat { padding: 24px; border-radius: 22px; }
+    .feat .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 40px; }
+    .feat .ic svg { width: 22px; height: 22px; }
+    .feat h3 { margin: 0 0 8px; font-size: 17px; letter-spacing: -0.01em; }
+    .feat p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+
+    .cta-band { margin: 20px auto 0; padding: 60px; border-radius: 32px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 30px; align-items: center; color: #fff; background: radial-gradient(600px 300px at 90% 0%, rgba(238,116,24,.35), transparent 60%), radial-gradient(500px 300px at 0% 100%, rgba(79,151,238,.35), transparent 60%), #1b2232; box-shadow: 0 40px 80px -40px rgba(20,30,60,.8); }
+    .cta-band h2 { margin: 0 0 12px; font-size: clamp(28px, 3.4vw, 42px); letter-spacing: -0.03em; line-height: 1.08; }
+    .cta-band p { margin: 0; color: rgba(255,255,255,.72); line-height: 1.6; }
+    .cta-band .btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+    .cta-right { display: flex; flex-direction: column; align-items: flex-end; gap: 16px; }
+    .qr-card { display: flex; gap: 16px; align-items: center; padding: 14px; border-radius: 20px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); max-width: 380px; }
+    .qr-box { width: 128px; height: 128px; flex: none; padding: 8px; border-radius: 14px; background: #fff; display: grid; place-items: center; color: var(--muted); font-size: 11px; text-align: center; line-height: 1.4; }
+    .qr-box svg { width: 100%; height: 100%; display: block; }
+    .qr-txt { display: flex; flex-direction: column; gap: 6px; }
+    .qr-txt b { font-size: 15px; }
+    .qr-txt small { font-size: 12px; line-height: 1.5; color: rgba(255,255,255,.65); overflow-wrap: anywhere; }
+    .qr-dl { align-self: flex-start; margin-top: 4px; padding: 0; border: 0; background: none; color: #9fd0ff; font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .qr-dl[hidden] { display: none; }
+    .cta-band .btn-ghost { color: #fff; border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.06); }
+    .cta-band .btn-ghost:hover { background: rgba(255,255,255,.15); border-color: #fff; }
+    .compat { margin-top: 18px; font-size: 12.5px; color: rgba(255,255,255,.55); }
+
+    footer { padding: 60px 0 40px; color: var(--muted); font-size: 13px; }
+    footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 28px; }
+    footer nav { display: flex; gap: 22px; }
+    footer nav a:hover { color: var(--blue); }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (max-width: 1080px) {
+      .features { grid-template-columns: repeat(2, 1fr); }
+      .regions { grid-template-columns: 1fr 1fr; }
+      .region.live { grid-column: span 2; grid-row: span 1; }
+    }
+    @media (max-width: 900px) {
+      .hero { min-height: 0; }
+      .hero-inner { flex-direction: column; align-items: stretch; padding: 28px 0 30px; }
+      .hero-visual { position: relative; width: 100%; height: 520px; order: -1; margin-top: -10px; }
+      .hero { display: flex; flex-direction: column; }
+      .hero-visual { order: 2; }
+      .hero-inner { order: 3; }
+      .hero-foot { position: static; order: 4; padding-bottom: 30px; gap: 20px; flex-wrap: wrap; }
+      .drag-hint { bottom: 16px; }
+      .steps { grid-template-columns: 1fr; }
+      .step { min-height: 200px; }
+      .cta-band { grid-template-columns: 1fr; padding: 36px 26px; }
+      .cta-band .btns { justify-content: flex-start; }
+      .cta-right { align-items: flex-start; }
+      .sec { padding: 70px 0; }
+    }
+    @media (max-width: 600px) {
+      .regions, .features { grid-template-columns: 1fr; }
+      .region.live { grid-column: span 1; }
+      .hero-visual { height: 420px; }
+      .stat { padding: 0 12px; } .stat b { font-size: 24px; }
+      .anchor .tag small { display: none; }
+      .anchor .stem { width: 30px; } .anchor.right .tag { left: 36px; } .anchor.left .tag { right: 36px; }
+      .ar-badge { top: 4%; right: 4%; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+    <linearGradient id="omBlue" x1="0" y1="0" x2="1" y2="0.15">
+      <stop offset="0" stop-color="#2aa6e0"/>
+      <stop offset="0.55" stop-color="#2667b8"/>
+      <stop offset="1" stop-color="#25398a"/>
+    </linearGradient>
+    <linearGradient id="omTail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1b80c8"/>
+      <stop offset="1" stop-color="#2a6fbe"/>
+    </linearGradient>
+    <linearGradient id="omCore" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f08a2c"/>
+      <stop offset="1" stop-color="#e8483c"/>
+    </linearGradient>
+  </defs><symbol id="om-logo" viewBox="200 280 620 690">
+  <!-- unwinding tail into a spiral -->
+  <path d="M705 742 C 640 850, 480 945, 330 946 A 90 90 0 0 1 318 765 A 80 80 0 0 1 318 925 A 62 62 0 0 1 318 801 A 46 46 0 0 1 318 893 A 30 30 0 0 1 318 833 A 16 16 0 0 1 318 865"
+        fill="none" stroke="url(#omTail)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- concentric rings -->
+  <circle cx="555" cy="545" r="255" fill="url(#omBlue)"/>
+  <circle cx="555" cy="545" r="228" fill="#e59b28"/>
+  <circle cx="555" cy="545" r="185" fill="url(#omBlue)"/>
+  <circle cx="555" cy="545" r="135" fill="#e59b28"/>
+  <circle cx="555" cy="545" r="70" fill="url(#omBlue)"/>
+  <circle cx="555" cy="545" r="46" fill="url(#omCore)"/>
+  <circle cx="555" cy="545" r="33" fill="#d4245a"/>
+  <circle cx="555" cy="545" r="19" fill="#e59b28"/>
+</symbol></svg>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="top">
+    <header class="nav glass">
+      <a class="brand" href="index.html" aria-label="Orbit MedNova home"><svg viewBox="0 0 620 690" aria-hidden="true"><use href="#om-logo"/></svg>Orbit MedNova</a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#how">How AR works</a>
+        <a href="head-neck.html">Head &amp; Neck 3D</a>
+        <a href="#regions">Regions</a>
+        <a href="#features">Study tools</a>
+        <a href="head-neck.html#quiz">Quests</a>
+      </nav>
+      <button class="nav-burger" id="burger" aria-label="Open menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm nav-cta" href="head-neck.html#ar">
+        Launch AR
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+      </a>
+    </header>
+
+    <div class="hero-visual" aria-hidden="false">
+      <svg id="circuit" preserveAspectRatio="none"></svg>
+      <canvas id="heroCanvas" aria-label="Rotating 3D model of the head and neck. Drag to turn it."></canvas>
+      <div class="scan-frame" aria-hidden="true"><i></i><i></i><i></i><i></i><div class="scan-line"></div></div>
+      <div class="anchors" id="anchors" aria-hidden="true"></div>
+      <div class="ar-badge" aria-hidden="true">
+        <span class="chip"><span class="dot" style="background:#2fbf71"></span>AR ready</span>
+        <span class="chip layer-chip" id="layerChip">Layer · Hologram skin</span>
+      </div>
+      <div class="drag-hint" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/></svg>
+        Drag to rotate · Click to open in 3D
+      </div>
+    </div>
+
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="m12 7 4.5 2.5v5L12 17l-4.5-2.5v-5z"/></svg>
+          Your anatomy lab, in your room
+        </span>
+        <h1>
+          <span class="grad-blue">Augment Anatomy.</span>
+          <span class="grad-orange">Master Medicine.</span>
+        </h1>
+        <p class="lede">Place life-size 3D anatomy on your desk, peel back skin, muscle and vessels layer by layer, and test yourself with quests. Orbit MedNova turns your phone into an anatomy lab you can carry anywhere.</p>
+
+        <form class="search" id="searchForm" role="search" action="head-neck.html">
+          <label for="q" class="sr-only" style="position:absolute;left:-9999px">Search structures</label>
+          <input id="q" name="q" type="search" placeholder="Search structures — carotid, hyoid, vagus…" autocomplete="off" />
+          <button type="submit" aria-label="Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>
+          </button>
+        </form>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="head-neck.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg>
+            Explore in 3D
+          </a>
+          <a class="btn btn-ghost" href="head-neck.html#ar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/><path d="m12 7 3 1.7v3.4L12 13.8 9 12.1V8.7z"/></svg>
+            Launch AR
+          </a>
+          <a class="btn btn-ghost" href="head-neck.html#quiz">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+            Quiz mode
+          </a>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b id="statCount">45+</b><span>Labeled structures</span></div>
+          <div class="stat"><b>6</b><span>Peelable tissue layers</span></div>
+          <div class="stat"><b>1 tap</b><span>From screen to desk</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-foot">
+      <span class="live"><i></i>Point. Place. Peel.</span>
+      <span class="caps">SCAN · PLACE · EXPLORE</span>
+    </div>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="sec" id="how">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <span class="eyebrow">How AR works</span>
+          <h2>From your phone camera to a skull on your desk in three steps.</h2>
+        </div>
+        <p>No headset needed. Orbit MedNova uses WebXR in the browser, so there is nothing to install — open the page, point and place.</p>
+      </div>
+      <div class="steps">
+        <article class="step glass reveal">
+          <span class="num">01</span>
+          <svg class="art" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <rect x="26" y="8" width="44" height="80" rx="9" stroke="#2c6be0" stroke-width="3"/>
+            <path d="M14 70 48 56l34 14-34 14z" fill="rgba(79,151,238,.18)" stroke="#4f97ee" stroke-width="2" stroke-dasharray="4 4"/>
+            <circle cx="48" cy="70" r="4" fill="#ee7418"/>
+          </svg>
+          <h3>Scan a surface</h3>
+          <p>Move your phone slowly over a desk or floor. Orbit MedNova finds flat surfaces and shows a placement ring.</p>
+        </article>
+        <article class="step glass reveal">
+          <span class="num">02</span>
+          <svg class="art" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <ellipse cx="48" cy="78" rx="30" ry="9" stroke="#4f97ee" stroke-width="2.5"/>
+            <path d="M48 16c-13 0-21 9-21 21 0 9 5 14 9 17v8h24v-8c4-3 9-8 9-17 0-12-8-21-21-21z" fill="rgba(236,225,200,.9)" stroke="#1b2230" stroke-width="2.5"/>
+            <circle cx="40" cy="40" r="4.5" fill="#1b2230"/><circle cx="56" cy="40" r="4.5" fill="#1b2230"/>
+            <path d="M48 64v12" stroke="#ee7418" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <h3>Place the model</h3>
+          <p>Tap to drop the head &amp; neck model. Walk around it, lean in close, and rotate or scale it from the on-screen controls.</p>
+        </article>
+        <article class="step glass reveal">
+          <span class="num">03</span>
+          <svg class="art" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <rect x="14" y="16" width="56" height="16" rx="6" fill="rgba(232,183,150,.55)" stroke="#1b2230" stroke-width="2"/>
+            <rect x="20" y="38" width="56" height="16" rx="6" fill="rgba(191,69,64,.55)" stroke="#1b2230" stroke-width="2"/>
+            <rect x="26" y="60" width="56" height="16" rx="6" fill="rgba(214,200,171,.9)" stroke="#1b2230" stroke-width="2"/>
+            <path d="M78 22h8M84 18l3 4-3 4" stroke="#2c6be0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h3>Peel &amp; quiz</h3>
+          <p>Switch layers off one at a time — skin, muscle, vessels, nerves, organs, bone — then start a quest and find structures against the clock.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= REGIONS ================= -->
+  <section class="sec" id="regions" style="padding-top:20px">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <span class="eyebrow">Body regions</span>
+          <h2>Start with the head &amp; neck. More regions are on the way.</h2>
+        </div>
+        <p>Every region comes with tissue layers, labels, short clinical notes and its own quiz.</p>
+      </div>
+
+      <div class="regions">
+        <a class="region live reveal" href="head-neck.html">
+          <div>
+            <span class="chip live-chip"><span class="dot" style="background:#2fbf71"></span>Live now</span>
+            <h3 style="margin-top:16px">Head &amp; Neck</h3>
+            <p>Skull, cervical spine, carotid system, cranial nerves, larynx, thyroid and the muscles of the neck — in 3D and AR.</p>
+          </div>
+          <span class="btn btn-primary btn-sm">Open 3D model
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+          <svg class="ico" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M60 10c-24 0-38 16-38 38 0 13 6 21 12 26l2 14c0 6 6 9 12 9h24c6 0 12-3 12-9l2-14c6-5 12-13 12-26 0-22-14-38-38-38z"/>
+            <ellipse cx="46" cy="52" rx="8" ry="7"/><ellipse cx="74" cy="52" rx="8" ry="7"/>
+            <path d="m60 60-4 10h8z"/><path d="M46 84h28M50 84v8M56 84v9M64 84v9M70 84v8"/>
+            <path d="M54 97v18M66 97v18" stroke-dasharray="3 3"/>
+          </svg>
+        </a>
+        <div class="region glass soon-card reveal">
+          <div><h3>Neuroanatomy</h3><p>Lobes, ventricles, deep nuclei and the circle of Willis.</p></div>
+          <div class="meta"><span class="chip soon">Coming soon</span></div>
+          <svg class="ico" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M50 18c-8-8-26-4-28 10-10 2-14 16-6 24-4 12 8 22 18 18 4 10 16 10 16 0V18zM50 18c8-8 26-4 28 10 10 2 14 16 6 24 4 12-8 22-18 18-4 10-16 10-16 0"/></svg>
+        </div>
+        <div class="region glass soon-card reveal">
+          <div><h3>Thorax</h3><p>Heart chambers, great vessels, lungs and mediastinum.</p></div>
+          <div class="meta"><span class="chip soon">Coming soon</span></div>
+          <svg class="ico" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M50 84C30 70 18 58 18 40c0-12 9-20 19-20 6 0 10 3 13 8 3-5 7-8 13-8 10 0 19 8 19 20 0 18-12 30-32 44z"/></svg>
+        </div>
+        <div class="region glass soon-card reveal">
+          <div><h3>Abdomen &amp; Pelvis</h3><p>GI tract, liver, kidneys and the pelvic floor.</p></div>
+          <div class="meta"><span class="chip soon">Coming soon</span></div>
+          <svg class="ico" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M30 20h40v14c0 8-10 10-10 18s10 10 10 18v10H30V70c0-8 10-10 10-18S30 42 30 34z"/></svg>
+        </div>
+        <div class="region glass soon-card reveal">
+          <div><h3>Upper &amp; Lower Limb</h3><p>Joints, compartments, brachial and lumbosacral plexus.</p></div>
+          <div class="meta"><span class="chip soon">Coming soon</span></div>
+          <svg class="ico" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M40 10v34l-6 30 6 16M60 10v34l6 30-6 16"/><circle cx="40" cy="46" r="5"/><circle cx="60" cy="46" r="5"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURES ================= -->
+  <section class="sec" id="features" style="padding-top:20px">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <span class="eyebrow">Study tools</span>
+          <h2>Built for how anatomy is actually learned.</h2>
+        </div>
+      </div>
+      <div class="features">
+        <article class="feat glass reveal">
+          <div class="ic" style="background:rgba(44,107,224,.14);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></div>
+          <h3>Layer peeling</h3>
+          <p>Toggle or fade six tissue layers to see what lies under what — exactly like a dissection.</p>
+        </article>
+        <article class="feat glass reveal">
+          <div class="ic" style="background:rgba(238,116,24,.14);color:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg></div>
+          <h3>Exploded view</h3>
+          <p>Pull layers apart with one slider to see how structures stack and relate in depth.</p>
+        </article>
+        <article class="feat glass reveal">
+          <div class="ic" style="background:rgba(217,58,63,.13);color:#c8343a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="5"/></svg></div>
+          <h3>Clinical notes</h3>
+          <p>Every structure carries a short description and a clinical note to link anatomy with the ward.</p>
+        </article>
+        <article class="feat glass reveal">
+          <div class="ic" style="background:rgba(47,191,113,.15);color:#1f9a58"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div>
+          <h3>Find-it quests</h3>
+          <p>Ten-round quizzes ask you to tap the right structure. Build streaks and beat your best score.</p>
+        </article>
+      </div>
+
+      <div class="cta-band reveal">
+        <div>
+          <h2>Put a skull on your desk in ten seconds.</h2>
+          <p>Open the Head &amp; Neck model on your phone and tap <b>View in AR</b>.</p>
+          <p class="compat">AR runs in Chrome on ARCore-supported Android phones, in Safari on iPhone and iPad (Apple Quick Look), and in WebXR headsets such as Meta Quest. On every other device you get the full interactive 3D model.</p>
+        </div>
+        <div class="cta-right">
+          <div class="qr-card">
+            <div class="qr-box" id="qrBox" aria-label="QR code that opens the Head and Neck page"></div>
+            <div class="qr-txt">
+              <b>Scan to open Head &amp; Neck</b>
+              <small id="qrNote">Point your phone camera at the code.</small>
+              <button class="qr-dl" id="qrDownload" type="button">Download QR code</button>
+            </div>
+          </div>
+          <div class="btns">
+            <a class="btn btn-orange" href="head-neck.html#ar">Launch AR</a>
+            <a class="btn btn-ghost" href="head-neck.html">Explore in 3D</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#top" style="font-size:16px"><svg viewBox="0 0 620 690" aria-hidden="true"><use href="#om-logo"/></svg>Orbit MedNova</a>
+      <nav><a href="#how">How it works</a><a href="head-neck.html">Head &amp; Neck</a><a href="#regions">Regions</a><a href="#features">Study tools</a></nav>
+      <span>© 2026 Orbit MedNova · For education only, not for clinical decisions.</span>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    (function () {
+      var b = document.getElementById('burger'), l = document.getElementById('navLinks');
+      b.addEventListener('click', function () { var o = l.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
+      l.addEventListener('click', function (e) { if (e.target.tagName === 'A') l.classList.remove('open'); });
+    })();
+    // Reveal on scroll
+    (function () {
+      var els = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+      }, { threshold: 0.12 });
+      els.forEach(function (e, i) { e.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(e); });
+    })();
+    // Circuit-board traces behind the model
+    (function () {
+      var svg = document.getElementById('circuit'), NS = 'http://www.w3.org/2000/svg';
+      var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+      function draw() {
+        var w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return;
+        svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h); svg.innerHTML = ''; seed = 7;
+        var cx = w * 0.55, cy = h * 0.5;
+        for (var i = 0; i < 34; i++) {
+          var edge = Math.floor(rnd() * 4), x, y;
+          if (edge === 0) { x = rnd() * w; y = 0; } else if (edge === 1) { x = w; y = rnd() * h; } else if (edge === 2) { x = rnd() * w; y = h; } else { x = w * 0.15; y = rnd() * h; }
+          var d = 'M' + x.toFixed(1) + ' ' + y.toFixed(1), steps = 2 + Math.floor(rnd() * 3);
+          for (var s = 0; s < steps; s++) {
+            var tx = x + (cx - x) * (0.25 + rnd() * 0.3), ty = y + (cy - y) * (0.25 + rnd() * 0.3);
+            if (s % 2 === 0) { x = tx; } else { y = ty; }
+            var dx = (cx - x) * 0.2, dy = (cy - y) * 0.2, k = Math.min(Math.abs(dx), Math.abs(dy));
+            d += ' L' + x.toFixed(1) + ' ' + y.toFixed(1);
+            x += Math.sign(dx) * k; y += Math.sign(dy) * k;
+            d += ' L' + x.toFixed(1) + ' ' + y.toFixed(1);
+          }
+          var p = document.createElementNS(NS, 'path');
+          p.setAttribute('d', d); p.setAttribute('fill', 'none');
+          var hot = rnd() < 0.3;
+          p.setAttribute('stroke', hot ? 'rgba(238,116,24,.45)' : 'rgba(60,50,35,.16)');
+          p.setAttribute('stroke-width', hot ? '1.4' : '1');
+          svg.appendChild(p);
+          var c = document.createElementNS(NS, 'circle');
+          c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', hot ? 3 : 2.2);
+          c.setAttribute('fill', hot ? '#ee7418' : 'rgba(60,50,35,.3)');
+          svg.appendChild(c);
+        }
+      }
+      draw(); addEventListener('resize', draw);
+    })();
+  </script>
+
+  <script>
+/*
+ * Orbit — procedural Head & Neck anatomy model for Three.js.
+ * Classic script (works from file://). Exposes window.OrbitHeadNeck.build(THREE).
+ * Units: 1 unit ≈ 9–10 cm. Origin at the sternal notch, face looks toward +Z.
+ */
+(function (global) {
+  'use strict';
+
+  var INFO = {
+    skin: { name: 'Skin & superficial fascia', sys: 'Integumentary', desc: 'Outer covering of the head and neck. In the neck the superficial fascia also contains the thin platysma muscle and the external jugular vein.', clin: 'Neck incisions are placed along skin-tension (Langer’s) lines so scars heal flat and less visibly.' },
+
+    cranium: { name: 'Cranium (calvaria)', sys: 'Skeletal', desc: 'Bony vault built from the frontal, parietal, temporal, occipital, sphenoid and ethmoid bones, joined by fibrous sutures. Protects the brain.', clin: 'The pterion — where four bones meet at the temple — overlies the middle meningeal artery. A fracture here can cause an extradural haematoma.' },
+    skullbase: { name: 'Skull base', sys: 'Skeletal', desc: 'Floor of the cranial cavity, pierced by foramina for cranial nerves and vessels, including the foramen magnum for the brainstem.', clin: 'Basilar skull fractures may show Battle’s sign (bruising over the mastoid) or “raccoon eyes”.' },
+    maxilla: { name: 'Maxilla & nasal aperture', sys: 'Skeletal', desc: 'The paired maxillae form the upper jaw, the front of the hard palate, part of the orbital floor and the margins of the piriform (nasal) aperture. They contain the maxillary sinuses.', clin: 'Le Fort I–III fracture patterns describe how the midface separates from the skull base.' },
+    orbit: { name: 'Orbit', sys: 'Skeletal', desc: 'Pyramidal bony socket formed by seven bones. Holds the eyeball, extraocular muscles, nerves, vessels and orbital fat.', clin: 'A blow-out fracture of the thin orbital floor can trap the inferior rectus, causing double vision on looking up.' },
+    zygomatic: { name: 'Zygoma & zygomatic arch', sys: 'Skeletal', desc: 'The cheekbone. Its temporal process joins the temporal bone to form the arch, which gives origin to masseter.', clin: 'A depressed arch fracture can press on the coronoid process and limit mouth opening.' },
+    mandible: { name: 'Mandible', sys: 'Skeletal', desc: 'The only movable bone of the skull: a U-shaped body with two rami that articulate at the temporomandibular joints. Holds the lower teeth.', clin: 'The mandible often fractures in two places (ring principle). The inferior alveolar nerve runs inside it, so fractures can numb the lower lip.' },
+    teeth: { name: 'Teeth', sys: 'Skeletal / dental', desc: 'Adults have 32 permanent teeth set in alveolar sockets of the maxilla and mandible: incisors, canines, premolars and molars.', clin: 'Infection from lower molars can spread to the floor of the mouth (Ludwig’s angina) and threaten the airway.' },
+    mastoid: { name: 'Mastoid process', sys: 'Skeletal', desc: 'Projection of the temporal bone behind the ear. Attachment of sternocleidomastoid; filled with air cells that connect to the middle ear.', clin: 'Untreated middle-ear infection can spread into the air cells (mastoiditis).' },
+    atlas: { name: 'C1 — Atlas', sys: 'Skeletal', desc: 'Ring-shaped first cervical vertebra with no body. It carries the skull at the atlanto-occipital joints (the “yes” nod).', clin: 'Axial loading, such as diving into shallow water, can burst the ring — a Jefferson fracture.' },
+    axis: { name: 'C2 — Axis', sys: 'Skeletal', desc: 'Carries the dens (odontoid process), the pivot the atlas turns around (the “no” rotation).', clin: 'Hangman’s fracture: bilateral fracture through the pars of C2 from forced hyperextension.' },
+    c3: { name: 'C3 vertebra', sys: 'Skeletal', desc: 'Typical cervical vertebra: small body, bifid spinous process and transverse foramina carrying the vertebral artery. The hyoid sits at this level.', clin: 'Cervical spine injury must be assumed in any major head trauma until cleared.' },
+    c4: { name: 'C4 vertebra', sys: 'Skeletal', desc: 'Typical cervical vertebra at the level of the upper thyroid cartilage and the carotid bifurcation.', clin: 'C4 contributes to the phrenic nerve (C3–C5), which drives the diaphragm.' },
+    c5: { name: 'C5 vertebra', sys: 'Skeletal', desc: 'Typical cervical vertebra. The C5 root supplies the shoulder abductors and biceps.', clin: 'C5–C6 is one of the most common levels for cervical disc prolapse.' },
+    c6: { name: 'C6 vertebra', sys: 'Skeletal', desc: 'Level of the cricoid cartilage, where the larynx becomes the trachea and the pharynx becomes the oesophagus. Its anterior (carotid) tubercle is prominent.', clin: 'The carotid tubercle of C6 is a landmark for stellate ganglion block.' },
+    c7: { name: 'C7 — Vertebra prominens', sys: 'Skeletal', desc: 'Long, non-bifid spinous process that is easy to feel at the base of the neck. The vertebral artery usually does not pass through its transverse foramen.', clin: 'Used as the starting landmark when counting vertebrae down the back.' },
+    disc: { name: 'Intervertebral discs', sys: 'Skeletal', desc: 'Fibrocartilage pads with a gel-like nucleus pulposus inside an annulus fibrosus. They absorb load and allow movement.', clin: 'C5–C6 and C6–C7 herniations commonly compress the C6 and C7 nerve roots.' },
+    hyoid: { name: 'Hyoid bone', sys: 'Skeletal', desc: 'U-shaped bone at C3 held in place only by muscles and ligaments. It anchors the tongue and suspends the larynx.', clin: 'A fractured hyoid is a classic forensic sign of manual strangulation.' },
+    clavicle: { name: 'Clavicle', sys: 'Skeletal', desc: 'S-shaped strut between the sternum and scapula; forms the lower border of the posterior triangle of the neck.', clin: 'Most clavicle fractures occur at the junction of the middle and lateral thirds.' },
+    manubrium: { name: 'Manubrium of sternum', sys: 'Skeletal', desc: 'Upper part of the sternum. Its jugular (suprasternal) notch is a key surface landmark at the root of the neck.', clin: 'Tracheal deviation is checked by palpating just above the suprasternal notch.' },
+    thyroidcart: { name: 'Thyroid cartilage', sys: 'Cartilage / larynx', desc: 'Largest laryngeal cartilage. Its two laminae meet in front as the laryngeal prominence (Adam’s apple) at C4–C5.', clin: 'The cricothyroid membrane lies just below it — the site for an emergency cricothyroidotomy.' },
+    cricoid: { name: 'Cricoid cartilage', sys: 'Cartilage / larynx', desc: 'The only complete cartilage ring in the airway, at C6. Marks the start of the trachea and oesophagus.', clin: 'Cricoid pressure was historically used during rapid-sequence intubation to compress the oesophagus.' },
+
+    brain: { name: 'Cerebrum', sys: 'Nervous', desc: 'Largest part of the brain: two hemispheres divided by the longitudinal fissure, with the cortex folded into gyri and sulci.', clin: 'Middle cerebral artery strokes typically cause weakness of the opposite face and arm.' },
+    cerebellum: { name: 'Cerebellum', sys: 'Nervous', desc: 'Sits in the posterior cranial fossa and coordinates movement, balance and motor learning.', clin: 'Lesions cause same-side ataxia, intention tremor and difficulty with rapid alternating movements.' },
+    spinalcord: { name: 'Brainstem & spinal cord', sys: 'Nervous', desc: 'The medulla continues through the foramen magnum as the spinal cord, which runs in the vertebral canal carrying ascending and descending tracts.', clin: '“C3, 4, 5 keeps the diaphragm alive” — cord injury at or above this level can stop breathing.' },
+    vagus: { name: 'Vagus nerve (CN X)', sys: 'Nervous', desc: 'Runs down the carotid sheath between the carotid artery and the internal jugular vein. Motor to the larynx and pharynx and parasympathetic to the chest and abdomen.', clin: 'Its recurrent laryngeal branch is at risk in thyroid surgery; injury causes hoarseness.' },
+    accessory: { name: 'Accessory nerve (CN XI)', sys: 'Nervous', desc: 'Motor to sternocleidomastoid and trapezius. It crosses the posterior triangle just under the skin.', clin: 'Injury during lymph-node biopsy in the posterior triangle causes a drooping shoulder and weak shrug.' },
+    hypoglossal: { name: 'Hypoglossal nerve (CN XII)', sys: 'Nervous', desc: 'Motor nerve to the tongue muscles; loops forward below the mandible above the hyoid.', clin: 'With a lesion, the protruded tongue deviates toward the injured side.' },
+    phrenic: { name: 'Phrenic nerve', sys: 'Nervous', desc: 'Formed from C3–C5 roots. Descends on the front of anterior scalene into the chest to supply the diaphragm.', clin: 'Diaphragm irritation can be felt as referred pain at the shoulder tip.' },
+
+    eye: { name: 'Eyeball', sys: 'Special sense', desc: 'About 24 mm across, moved by six extraocular muscles supplied by CN III, IV and VI.', clin: 'A fixed, dilated pupil can signal oculomotor nerve compression from raised intracranial pressure.' },
+    pharynx: { name: 'Pharynx', sys: 'Digestive / respiratory', desc: 'Fibromuscular tube from the skull base to C6, shared by air and food: nasopharynx, oropharynx and laryngopharynx.', clin: 'A pharyngeal pouch (Zenker’s diverticulum) can form through a weak area in its back wall.' },
+    trachea: { name: 'Trachea', sys: 'Respiratory', desc: 'Airway from C6 to the carina, kept open by 16–20 C-shaped cartilage rings that are open at the back.', clin: 'A tracheostomy is usually placed through the 2nd–4th rings.' },
+    esophagus: { name: 'Oesophagus', sys: 'Digestive', desc: 'Muscular tube from the pharynx at C6 to the stomach. Lies behind the trachea and in front of the vertebral bodies.', clin: 'Narrowest at its start (cricopharyngeus) — a common place for swallowed objects to lodge.' },
+    thyroidgland: { name: 'Thyroid gland', sys: 'Endocrine', desc: 'Two lobes joined by an isthmus over tracheal rings 2–4. Produces T3, T4 and calcitonin.', clin: 'It moves up on swallowing because it is wrapped in pretracheal fascia — a key sign when examining a neck lump.' },
+    parotid: { name: 'Parotid gland', sys: 'Salivary', desc: 'Largest salivary gland, in front of and below the ear. The facial nerve divides into its branches inside it.', clin: 'Parotid surgery puts the facial nerve at risk.' },
+    submandibular: { name: 'Submandibular gland', sys: 'Salivary', desc: 'Salivary gland under the body of the mandible. Its duct opens beside the frenulum of the tongue.', clin: 'The most common site of salivary stones.' },
+
+    scm: { name: 'Sternocleidomastoid', sys: 'Muscular', desc: 'From the manubrium and clavicle to the mastoid process. Divides the neck into anterior and posterior triangles. One side turns the face to the opposite side.', clin: 'Shortening of this muscle in infants causes congenital torticollis (wry neck). Supplied by CN XI.' },
+    trapezius: { name: 'Trapezius', sys: 'Muscular', desc: 'Large superficial muscle from the occiput and spinous processes to the clavicle and scapula. Elevates, retracts and rotates the scapula.', clin: 'Tested with a resisted shoulder shrug to check the accessory nerve.' },
+    masseter: { name: 'Masseter', sys: 'Muscular', desc: 'Strong muscle of chewing from the zygomatic arch to the ramus of the mandible. Closes the jaw.', clin: 'Supplied by the mandibular branch of the trigeminal nerve (V3); felt by asking the patient to clench.' },
+    temporalis: { name: 'Temporalis', sys: 'Muscular', desc: 'Fan-shaped muscle filling the temporal fossa and inserting on the coronoid process. Closes and retracts the jaw.', clin: 'Temporal headaches can come from temporalis tension or from the superficial temporal artery running over it.' },
+    strap: { name: 'Infrahyoid (strap) muscles', sys: 'Muscular', desc: 'Thin muscles running from the sternum to the hyoid and larynx. They pull the hyoid and larynx down after swallowing.', clin: 'Supplied by the ansa cervicalis; retracted to reach the thyroid during surgery.' },
+    scalene: { name: 'Anterior scalene', sys: 'Muscular', desc: 'From cervical transverse processes to the first rib; raises rib 1. The phrenic nerve runs on its front surface.', clin: 'The subclavian artery and brachial plexus pass behind it — compression here causes thoracic outlet syndrome.' },
+
+    cca: { name: 'Common carotid artery', sys: 'Arterial', desc: 'Rises in the carotid sheath and divides at the upper border of the thyroid cartilage (C4) into internal and external carotids.', clin: 'The carotid pulse is felt beside the larynx; the bifurcation is a common site for atherosclerotic plaque.' },
+    ica: { name: 'Internal carotid artery', sys: 'Arterial', desc: 'Gives no branches in the neck. Enters the skull through the carotid canal to supply the brain and eye.', clin: 'Narrowing can cause transient ischaemic attacks and brief loss of vision in one eye.' },
+    eca: { name: 'External carotid artery', sys: 'Arterial', desc: 'Supplies the neck, face and scalp through eight branches, including the superior thyroid, lingual, facial and maxillary arteries.', clin: 'Can be tied off to control severe bleeding from the face or nose without endangering the brain.' },
+    facialart: { name: 'Facial artery', sys: 'Arterial', desc: 'Branch of the external carotid that hooks over the mandible at the front edge of masseter, then winds up beside the mouth and nose.', clin: 'Its pulse can be felt where it crosses the lower border of the mandible.' },
+    sta: { name: 'Superficial temporal artery', sys: 'Arterial', desc: 'End branch of the external carotid; its pulse is felt just in front of the ear.', clin: 'A tender, thickened artery in an older person suggests giant cell arteritis — urgent, because it can cause blindness.' },
+    vertebral: { name: 'Vertebral artery', sys: 'Arterial', desc: 'Arises from the subclavian artery, climbs through the transverse foramina of C6–C1, then enters the foramen magnum to form the basilar artery.', clin: 'Tearing (dissection) after neck trauma can cause a posterior-circulation stroke.' },
+    ijv: { name: 'Internal jugular vein', sys: 'Venous', desc: 'Drains the brain, face and neck. Runs in the carotid sheath lateral to the carotid artery, under sternocleidomastoid.', clin: 'Used for central venous access and for estimating jugular venous pressure.' },
+    ejv: { name: 'External jugular vein', sys: 'Venous', desc: 'Superficial vein crossing sternocleidomastoid, draining the scalp and side of the face.', clin: 'Becomes visible when venous pressure is raised; can be used for emergency IV access.' }
+  };
+
+  var LAYERS = [
+    { id: 'skin', label: 'Skin', color: '#55c6ff' },
+    { id: 'muscles', label: 'Muscles', color: '#c94b44' },
+    { id: 'vessels', label: 'Vessels', color: '#e2483c', color2: '#3a8de0' },
+    { id: 'nerves', label: 'Nervous system', color: '#ff9f2e' },
+    { id: 'organs', label: 'Organs & airway', color: '#4f9fc4' },
+    { id: 'bones', label: 'Bones & cartilage', color: '#d6c8ab' }
+  ];
+
+  var EXPLODE_FACTOR = { skin: 1.7, muscles: 1.2, vessels: 0.85, nerves: 0.6, organs: 0.5, bones: 0.28 };
+
+  function build(THREE) {
+    var V = function (x, y, z) { return new THREE.Vector3(x, y, z); };
+    var root = new THREE.Group();
+    root.name = 'OrbitHeadNeck';
+    var groups = {};
+    LAYERS.forEach(function (l) {
+      var g = new THREE.Group();
+      g.name = l.id;
+      groups[l.id] = g;
+      root.add(g);
+    });
+    var meshes = [];
+    var layerOpacity = {};
+    LAYERS.forEach(function (l) { layerOpacity[l.id] = 1; });
+
+    function std(color, o) {
+      o = o || {};
+      return new THREE.MeshStandardMaterial({
+        color: color, roughness: o.r != null ? o.r : 0.55, metalness: 0,
+        emissive: o.e || 0x000000, emissiveIntensity: o.ei || 1,
+        side: o.side || THREE.FrontSide
+      });
+    }
+    var MAT = {
+      bone: std(0xe9d8b4, { r: 0.55 }),
+      boneD: std(0xe9d8b4, { r: 0.55, side: THREE.DoubleSide }),
+      dark: std(0x2b1d17, { r: 0.9 }),
+      tooth: std(0xfbf8f0, { r: 0.25 }),
+      disc: std(0x8fc3d6, { r: 0.4 }),
+      cart: std(0xa7d2df, { r: 0.35, side: THREE.DoubleSide }),
+      muscle: std(0xc94b44, { r: 0.5, e: 0x3a0a06, ei: 0.4 }),
+      muscleD: std(0xc94b44, { r: 0.5, e: 0x3a0a06, ei: 0.4, side: THREE.DoubleSide }),
+      artery: std(0xe2483c, { r: 0.3, e: 0x7a1200, ei: 0.55 }),
+      vein: std(0x3a8de0, { r: 0.3, e: 0x0a4a9a, ei: 0.55 }),
+      nerve: std(0xffae3a, { r: 0.35, e: 0xff7a00, ei: 0.75 }),
+      cord: std(0xffc777, { r: 0.4, e: 0x8a4a00, ei: 0.5 }),
+      brain: std(0xeb8a80, { r: 0.45, e: 0x6a1c10, ei: 0.45 }),
+      cereb: std(0xdf7470, { r: 0.5, e: 0x5a1410, ei: 0.4 }),
+      eye: std(0xf7f4ee, { r: 0.2 }),
+      iris: std(0x3b74a8, { r: 0.3 }),
+      pupil: std(0x0b0b10, { r: 0.2 }),
+      gland: std(0x9d3d5d, { r: 0.5 }),
+      salivary: std(0xd9a15f, { r: 0.6 }),
+      airway: std(0xd9a39b, { r: 0.5 }),
+      esoph: std(0xcf7f72, { r: 0.55 })
+    };
+
+    function add(geo, mat, layer, key, setup, side) {
+      var m = new THREE.Mesh(geo, mat.clone());
+      if (setup) setup(m);
+      m.userData.key = key;
+      m.userData.layer = layer;
+      m.userData.side = side || 0;
+      groups[layer].add(m);
+      meshes.push(m);
+      return m;
+    }
+    function ell(rx, ry, rz, w, h) {
+      var g = new THREE.SphereGeometry(1, w || 40, h || 28);
+      g.scale(rx, ry, rz);
+      return g;
+    }
+    function curve(pts) {
+      return new THREE.CatmullRomCurve3(pts.map(function (p) { return V(p[0], p[1], p[2]); }), false, 'catmullrom', 0.5);
+    }
+    function taper(pts, r, profile, segs, radial) {
+      segs = segs || 64; radial = radial || 14;
+      var c = curve(pts);
+      var g = new THREE.TubeGeometry(c, segs, r, radial, false);
+      if (profile) {
+        var pos = g.attributes.position, P = V(0, 0, 0), v = V(0, 0, 0);
+        for (var i = 0; i <= segs; i++) {
+          c.getPointAt(i / segs, P);
+          var s = profile(i / segs);
+          for (var j = 0; j <= radial; j++) {
+            var idx = i * (radial + 1) + j;
+            v.fromBufferAttribute(pos, idx).sub(P).multiplyScalar(s).add(P);
+            pos.setXYZ(idx, v.x, v.y, v.z);
+          }
+        }
+      }
+      return g;
+    }
+    // Tube with rounded end caps (for vessels and nerves).
+    function cable(pts, r, mat, layer, key, side) {
+      add(taper(pts, r, null, 72, 12), mat, layer, key, null, side);
+      [pts[0], pts[pts.length - 1]].forEach(function (p) {
+        add(new THREE.SphereGeometry(r, 12, 8), mat, layer, key, function (m) { m.position.set(p[0], p[1], p[2]); }, side);
+      });
+    }
+    // Torus arc centred on +Z, lying in the horizontal plane.
+    function arcTorus(R, r, L) {
+      var g = new THREE.TorusGeometry(R, r, 10, 40, L);
+      g.rotateX(Math.PI / 2);
+      g.rotateY(L / 2 - Math.PI / 2);
+      return g;
+    }
+    function mir(p, s) { return [p[0] * s, p[1], p[2]]; }
+    function mirAll(pts, s) { return pts.map(function (p) { return mir(p, s); }); }
+    var SIDES = [-1, 1];
+
+    /* ---------------- BONES ---------------- */
+    add(new THREE.SphereGeometry(1, 72, 48, 0, Math.PI * 2, 0, Math.PI * 0.7).scale(0.85, 0.95, 1.05),
+      MAT.boneD, 'bones', 'cranium', function (m) { m.position.set(0, 2.75, -0.15); });
+    add(ell(0.69, 0.13, 0.85), MAT.bone, 'bones', 'skullbase', function (m) { m.position.set(0, 2.2, -0.15); });
+    add(ell(0.5, 0.36, 0.42), MAT.bone, 'bones', 'maxilla', function (m) { m.position.set(0, 2.24, 0.42); });
+    add(ell(0.085, 0.14, 0.06), MAT.dark, 'bones', 'maxilla', function (m) { m.position.set(0, 2.33, 0.85); });
+    add(ell(0.05, 0.12, 0.05), MAT.bone, 'bones', 'maxilla', function (m) { m.position.set(0, 2.5, 0.86); m.rotation.x = -0.3; });
+
+    SIDES.forEach(function (s) {
+      add(new THREE.TorusGeometry(0.17, 0.035, 10, 36), MAT.bone, 'bones', 'orbit', function (m) { m.position.set(0.3 * s, 2.56, 0.8); m.scale.set(1, 0.9, 1); }, s);
+      add(ell(0.16, 0.14, 0.06), MAT.dark, 'bones', 'orbit', function (m) { m.position.set(0.3 * s, 2.56, 0.76); }, s);
+      add(ell(0.15, 0.12, 0.1), MAT.bone, 'bones', 'zygomatic', function (m) { m.position.set(0.5 * s, 2.36, 0.62); }, s);
+      add(taper(mirAll([[0.55, 2.34, 0.6], [0.74, 2.3, 0.35], [0.81, 2.28, 0.05], [0.74, 2.27, -0.18]], s), 0.045, null, 40, 10),
+        MAT.bone, 'bones', 'zygomatic', null, s);
+      add(new THREE.ConeGeometry(0.075, 0.22, 16), MAT.bone, 'bones', 'mastoid', function (m) { m.position.set(0.62 * s, 2.06, -0.38); m.rotation.x = Math.PI; }, s);
+      add(taper(mirAll([[0.1, 0.02, 0.42], [0.45, 0.06, 0.38], [0.8, 0.12, 0.1], [1.15, 0.18, -0.15]], s), 0.055, null, 40, 12),
+        MAT.bone, 'bones', 'clavicle', null, s);
+    });
+
+    // Mandible: one continuous curve from left condyle to right condyle.
+    (function () {
+      var half = [[0.62, 2.22, -0.2], [0.63, 1.97, -0.14], [0.6, 1.77, -0.04], [0.48, 1.72, 0.4], [0.25, 1.7, 0.75]];
+      var pts = half.map(function (p) { return [-p[0], p[1], p[2]]; });
+      pts.push([0, 1.68, 0.88]);
+      for (var i = half.length - 1; i >= 0; i--) pts.push(half[i]);
+      add(taper(pts, 0.085, null, 180, 14), MAT.bone, 'bones', 'mandible');
+      add(ell(0.11, 0.075, 0.06), MAT.bone, 'bones', 'mandible', function (m) { m.position.set(0, 1.65, 0.88); });
+      SIDES.forEach(function (s) {
+        add(ell(0.07, 0.05, 0.08), MAT.bone, 'bones', 'mandible', function (m) { m.position.set(0.62 * s, 2.24, -0.2); }, s);
+        add(new THREE.ConeGeometry(0.05, 0.2, 12), MAT.bone, 'bones', 'mandible', function (m) { m.position.set(0.56 * s, 1.98, 0.2); }, s);
+      });
+    })();
+
+    // Teeth
+    (function () {
+      [[2.03, 0.42, 0.45], [1.9, 0.4, 0.43]].forEach(function (arch) {
+        var y = arch[0], R = arch[1], cz = arch[2];
+        for (var i = 0; i < 14; i++) {
+          var a = -1.3 + i * (2.6 / 13);
+          var molar = Math.abs(a) > 0.75;
+          add(new THREE.BoxGeometry(molar ? 0.09 : 0.065, 0.09, molar ? 0.08 : 0.05), MAT.tooth, 'bones', 'teeth', function (m) {
+            m.position.set(R * Math.sin(a), y, cz + R * Math.cos(a));
+            m.rotation.y = a;
+          });
+        }
+      });
+    })();
+
+    // Cervical spine
+    var levels = [['atlas', 1.98], ['axis', 1.78], ['c3', 1.56], ['c4', 1.36], ['c5', 1.16], ['c6', 0.96], ['c7', 0.76]];
+    levels.forEach(function (lv, i) {
+      var key = lv[0], y = lv[1];
+      if (key === 'atlas') {
+        add(new THREE.TorusGeometry(0.2, 0.042, 10, 36), MAT.bone, 'bones', key, function (m) { m.position.set(0, y, -0.5); m.rotation.x = Math.PI / 2; });
+        add(new THREE.BoxGeometry(0.8, 0.06, 0.11), MAT.bone, 'bones', key, function (m) { m.position.set(0, y, -0.48); });
+        add(ell(0.05, 0.05, 0.05), MAT.bone, 'bones', key, function (m) { m.position.set(0, y, -0.73); });
+        return;
+      }
+      var h = key === 'axis' ? 0.2 : 0.13;
+      add(new THREE.CylinderGeometry(0.16, 0.17, h, 28), MAT.bone, 'bones', key, function (m) { m.position.set(0, y, -0.3); });
+      if (key === 'axis') {
+        add(new THREE.CylinderGeometry(0.05, 0.065, 0.22, 18), MAT.bone, 'bones', key, function (m) { m.position.set(0, y + 0.19, -0.33); });
+      }
+      add(new THREE.TorusGeometry(0.12, 0.035, 10, 30), MAT.bone, 'bones', key, function (m) { m.position.set(0, y, -0.58); m.rotation.x = Math.PI / 2; });
+      var len = key === 'c7' ? 0.42 : 0.3;
+      add(new THREE.BoxGeometry(0.06, 0.07, len), MAT.bone, 'bones', key, function (m) { m.position.set(0, y - 0.04, -0.68 - len / 2); m.rotation.x = -0.25; });
+      add(new THREE.BoxGeometry(0.62, 0.06, 0.09), MAT.bone, 'bones', key, function (m) { m.position.set(0, y, -0.45); });
+      if (i < levels.length - 1) {
+        var ny = levels[i + 1][1];
+        add(new THREE.CylinderGeometry(0.155, 0.155, 0.06, 28), MAT.disc, 'bones', 'disc', function (m) { m.position.set(0, (y + ny) / 2 - (key === 'axis' ? 0.03 : 0), -0.3); });
+      }
+    });
+
+    add(arcTorus(0.22, 0.03, Math.PI * 1.2), MAT.bone, 'bones', 'hyoid', function (m) { m.position.set(0, 1.58, 0.2); });
+    add(ell(0.045, 0.035, 0.04), MAT.bone, 'bones', 'hyoid', function (m) { m.position.set(0, 1.58, 0.42); });
+    add(ell(0.27, 0.25, 0.07), MAT.bone, 'bones', 'manubrium', function (m) { m.position.set(0, -0.22, 0.38); });
+
+    // Laryngeal cartilages
+    add(new THREE.CylinderGeometry(0.2, 0.17, 0.26, 36, 1, true, -1.1, 2.2), MAT.cart, 'bones', 'thyroidcart', function (m) { m.position.set(0, 1.32, 0.17); });
+    add(new THREE.TorusGeometry(0.14, 0.035, 10, 32), MAT.cart, 'bones', 'cricoid', function (m) { m.position.set(0, 1.1, 0.2); m.rotation.x = Math.PI / 2; });
+
+    /* ---------------- ORGANS & AIRWAY ---------------- */
+    for (var ty = 1.0; ty > -0.2; ty -= 0.075) {
+      (function (yy) {
+        add(arcTorus(0.12, 0.022, Math.PI * 1.65), MAT.cart, 'organs', 'trachea', function (m) { m.position.set(0, yy, 0.2); });
+      })(ty);
+    }
+    add(new THREE.CylinderGeometry(0.105, 0.105, 1.25, 28, 1, true), MAT.airway, 'organs', 'trachea', function (m) { m.position.set(0, 0.42, 0.2); });
+    add(new THREE.CylinderGeometry(0.08, 0.08, 1.35, 24), MAT.esoph, 'organs', 'esophagus', function (m) { m.position.set(0, 0.45, -0.03); });
+    add(taper([[0, 1.12, -0.03], [0, 1.5, -0.03], [0, 2.0, -0.06]], 0.09, function (t) { return 1 + 0.35 * t; }, 30, 16),
+      MAT.airway, 'organs', 'pharynx');
+
+    SIDES.forEach(function (s) {
+      add(ell(0.08, 0.18, 0.09), MAT.gland, 'organs', 'thyroidgland', function (m) { m.position.set(0.18 * s, 0.84, 0.24); m.rotation.z = -0.15 * s; }, s);
+      add(new THREE.SphereGeometry(0.12, 32, 24), MAT.eye, 'organs', 'eye', function (m) { m.position.set(0.3 * s, 2.56, 0.74); }, s);
+      add(new THREE.SphereGeometry(0.122, 24, 12, 0, Math.PI * 2, 0, 0.45).rotateX(Math.PI / 2), MAT.iris, 'organs', 'eye', function (m) { m.position.set(0.3 * s, 2.56, 0.742); }, s);
+      add(new THREE.SphereGeometry(0.124, 18, 8, 0, Math.PI * 2, 0, 0.2).rotateX(Math.PI / 2), MAT.pupil, 'organs', 'eye', function (m) { m.position.set(0.3 * s, 2.56, 0.742); }, s);
+      add(ell(0.1, 0.2, 0.14), MAT.salivary, 'organs', 'parotid', function (m) { m.position.set(0.72 * s, 2.05, -0.05); }, s);
+      add(ell(0.1, 0.07, 0.13), MAT.salivary, 'organs', 'submandibular', function (m) { m.position.set(0.42 * s, 1.6, 0.32); }, s);
+    });
+    add(ell(0.12, 0.05, 0.05), MAT.gland, 'organs', 'thyroidgland', function (m) { m.position.set(0, 0.74, 0.32); });
+
+    /* ---------------- NERVOUS SYSTEM ---------------- */
+    (function () {
+      var g = new THREE.SphereGeometry(1, 160, 110);
+      var p = g.attributes.position, v = V(0, 0, 0);
+      for (var i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i);
+        var x = v.x, y = v.y, z = v.z;
+        var d = 0.03 * Math.sin(13 * x + 3 * Math.sin(9 * y)) * Math.sin(12 * y + 2.5 * z) * Math.sin(14 * z + 4 * x)
+              + 0.012 * Math.sin(31 * y + 7 * x) * Math.sin(29 * z);
+        if (y > -0.1) d -= 0.09 * Math.exp(-(x * x) / 0.0016);
+        v.multiplyScalar(1 + d);
+        v.x *= 0.74; v.z *= 0.92; v.y *= (v.y > 0 ? 0.72 : 0.52);
+        p.setXYZ(i, v.x, v.y, v.z);
+      }
+      g.computeVertexNormals();
+      add(g, MAT.brain, 'nerves', 'brain', function (m) { m.position.set(0, 2.88, -0.12); });
+
+      var cg = new THREE.SphereGeometry(1, 80, 60), cp = cg.attributes.position;
+      for (var k = 0; k < cp.count; k++) {
+        v.fromBufferAttribute(cp, k);
+        v.multiplyScalar(1 + 0.025 * Math.sin(v.y * 55));
+        v.x *= 0.42; v.y *= 0.22; v.z *= 0.3;
+        cp.setXYZ(k, v.x, v.y, v.z);
+      }
+      cg.computeVertexNormals();
+      add(cg, MAT.cereb, 'nerves', 'cerebellum', function (m) { m.position.set(0, 2.42, -0.7); });
+    })();
+    add(taper([[0, 2.55, -0.32], [0, 2.2, -0.48], [0, 1.9, -0.57], [0, 1.0, -0.58], [0, -0.4, -0.58]], 0.07,
+      function (t) { return t < 0.15 ? 1.5 - t * 3.3 : 1; }, 60, 14), MAT.cord, 'nerves', 'spinalcord');
+
+    SIDES.forEach(function (s) {
+      cable(mirAll([[0.37, 2.05, -0.25], [0.37, 1.4, 0.02], [0.36, 0.6, 0.06], [0.35, -0.15, 0.06]], s), 0.018, MAT.nerve, 'nerves', 'vagus', s);
+      cable(mirAll([[0.45, 2.05, -0.3], [0.55, 1.6, -0.3], [0.68, 1.1, -0.42], [0.85, 0.55, -0.6]], s), 0.014, MAT.nerve, 'nerves', 'accessory', s);
+      cable(mirAll([[0.36, 2.05, -0.2], [0.38, 1.75, -0.02], [0.36, 1.64, 0.2], [0.2, 1.64, 0.42]], s), 0.014, MAT.nerve, 'nerves', 'hypoglossal', s);
+      cable(mirAll([[0.36, 1.15, -0.33], [0.41, 0.6, -0.18], [0.46, -0.1, -0.03]], s), 0.013, MAT.nerve, 'nerves', 'phrenic', s);
+    });
+
+    /* ---------------- VESSELS ---------------- */
+    SIDES.forEach(function (s) {
+      cable(mirAll([[0.28, -0.2, 0.12], [0.3, 0.6, 0.12], [0.31, 1.32, 0.12]], s), 0.045, MAT.artery, 'vessels', 'cca', s);
+      cable(mirAll([[0.31, 1.32, 0.12], [0.33, 1.6, 0.0], [0.3, 1.95, -0.12], [0.22, 2.2, -0.1]], s), 0.038, MAT.artery, 'vessels', 'ica', s);
+      cable(mirAll([[0.31, 1.32, 0.12], [0.36, 1.55, 0.18], [0.5, 1.9, 0.0], [0.64, 2.25, -0.02]], s), 0.032, MAT.artery, 'vessels', 'eca', s);
+      cable(mirAll([[0.64, 2.25, -0.02], [0.87, 2.5, -0.02], [0.95, 2.9, 0.05], [0.86, 3.25, 0.15]], s), 0.022, MAT.artery, 'vessels', 'sta', s);
+      cable(mirAll([[0.35, 1.45, 0.2], [0.44, 1.6, 0.32], [0.58, 1.73, 0.44], [0.52, 2.0, 0.74], [0.4, 2.25, 0.88], [0.18, 2.45, 0.92]], s), 0.022, MAT.artery, 'vessels', 'facialart', s);
+      cable(mirAll([[0.28, -0.1, -0.25], [0.27, 0.7, -0.43], [0.27, 1.8, -0.45], [0.32, 1.98, -0.5], [0.12, 2.15, -0.45]], s), 0.03, MAT.artery, 'vessels', 'vertebral', s);
+      cable(mirAll([[0.42, -0.2, 0.1], [0.42, 0.6, 0.1], [0.43, 1.3, 0.05], [0.44, 1.8, -0.15], [0.42, 2.1, -0.3]], s), 0.06, MAT.vein, 'vessels', 'ijv', s);
+      cable(mirAll([[0.7, 2.0, -0.05], [0.7, 1.4, -0.1], [0.56, 0.8, 0.0], [0.47, 0.05, 0.08]], s), 0.03, MAT.vein, 'vessels', 'ejv', s);
+    });
+
+    /* ---------------- MUSCLES ---------------- */
+    SIDES.forEach(function (s) {
+      add(taper(mirAll([[0.62, 2.08, -0.36], [0.55, 1.6, -0.15], [0.38, 0.9, 0.15], [0.14, 0.15, 0.42], [0.1, -0.02, 0.44]], s), 0.085,
+        function (t) { return 0.45 + 0.75 * Math.pow(Math.sin(Math.PI * Math.min(t * 1.1, 1)), 0.8); }, 70, 16), MAT.muscle, 'muscles', 'scm', null, s);
+      add(taper(mirAll([[0.47, 1.0, 0.1], [0.42, 0.5, 0.2], [0.36, 0.06, 0.3]], s), 0.05,
+        function (t) { return 0.6 + 0.5 * Math.sin(Math.PI * t); }, 30, 12), MAT.muscle, 'muscles', 'scm', null, s);
+      add(taper(mirAll([[0.12, 2.15, -0.93], [0.25, 1.4, -0.68], [0.55, 0.6, -0.55], [1.1, 0.2, -0.25]], s), 0.12,
+        function (t) { return 0.55 + 0.6 * Math.sin(Math.PI * t); }, 60, 16), MAT.muscle, 'muscles', 'trapezius', null, s);
+      add(ell(0.07, 0.26, 0.16), MAT.muscle, 'muscles', 'masseter', function (m) { m.position.set(0.67 * s, 1.98, 0.18); m.rotation.x = 0.25; }, s);
+      var phi0 = s > 0 ? Math.PI - 0.35 : -0.75;
+      add(new THREE.SphereGeometry(1, 40, 24, phi0, 1.1, Math.PI * 0.34, Math.PI * 0.22).scale(0.85 * 1.06, 0.95 * 1.03, 1.05 * 1.03),
+        MAT.muscleD, 'muscles', 'temporalis', function (m) { m.position.set(0, 2.75, -0.15); }, s);
+      add(taper(mirAll([[0.07, 1.55, 0.43], [0.09, 1.1, 0.41], [0.1, 0.6, 0.43], [0.08, -0.02, 0.46]], s), 0.03, null, 40, 10),
+        MAT.muscle, 'muscles', 'strap', null, s);
+      add(taper(mirAll([[0.33, 1.25, -0.42], [0.38, 0.7, -0.25], [0.45, -0.05, -0.05]], s), 0.05,
+        function (t) { return 0.7 + 0.4 * Math.sin(Math.PI * t); }, 40, 12), MAT.muscle, 'muscles', 'scalene', null, s);
+    });
+
+    /* ---------------- SKIN (hologram shell) ---------------- */
+    (function () {
+      var prof = [[0.76, -0.45], [0.68, 0.0], [0.6, 0.5], [0.56, 1.0], [0.58, 1.4], [0.7, 1.75], [0.84, 2.1], [0.93, 2.5],
+        [0.96, 2.85], [0.92, 3.2], [0.76, 3.52], [0.45, 3.79], [0.02, 3.89]];
+      var spline = new THREE.SplineCurve(prof.map(function (p) { return new THREE.Vector2(p[0], p[1]); }));
+      var g = new THREE.LatheGeometry(spline.getPoints(90), 96);
+      var p = g.attributes.position;
+      for (var i = 0; i < p.count; i++) {
+        var x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        var r = Math.hypot(x, z), nz = r > 1e-5 ? z / r : 0, f = Math.max(0, nz);
+        var t = Math.min(1, Math.max(0, (y - 1.5) / 0.4));
+        t = t * t * (3 - 2 * t);
+        var zs = 1.3 + (1.12 - 1.3) * t, zo = -0.25 + (0.1) * t;
+        z = z * zs + zo;
+        z += 0.5 * f * f * Math.exp(-Math.pow((y - 1.78) / 0.28, 2));
+        if (nz > 0) z += 0.2 * Math.exp(-(x * x / 0.012 + (y - 2.32) * (y - 2.32) / 0.025));
+        z += 0.05 * f * f * f * Math.exp(-Math.pow((y - 2.72) / 0.12, 2));
+        p.setZ(i, z);
+      }
+      g.computeVertexNormals();
+      var mat = new THREE.ShaderMaterial({
+        uniforms: { uColor: { value: new THREE.Color(0x55c6ff) }, uTint: { value: new THREE.Color(0xa8e0ff) }, uOpacity: { value: 1 }, uHi: { value: 0 } },
+        vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY;\n' +
+          'void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); vY = position.y;\n' +
+          'gl_Position = projectionMatrix * mv; }',
+        fragmentShader: 'uniform vec3 uColor; uniform vec3 uTint; uniform float uOpacity; uniform float uHi; varying vec3 vN; varying vec3 vV; varying float vY;\n' +
+          'void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2);\n' +
+          'float scan = 0.5 + 0.5*sin(vY*60.0);\n' +
+          'vec3 c = mix(uTint, uColor, f);\n' +
+          'float a = (0.06 + 0.95*f + 0.06*scan*f + 0.15*uHi) * uOpacity;\n' +
+          'gl_FragColor = vec4(c * (1.0 + 0.6*f) + uHi*0.2, min(a, 1.0)); }',
+        transparent: true, depthWrite: false, side: THREE.DoubleSide
+      });
+      add(g, mat, 'skin', 'skin', function (m) { m.renderOrder = 10; });
+    })();
+
+    /* ---------------- bookkeeping ---------------- */
+    var pivot = V(0, 1.9, -0.2);
+    var box = new THREE.Box3();
+    meshes.forEach(function (m) {
+      m.updateMatrix();
+      m.geometry.computeBoundingBox();
+      var c = m.geometry.boundingBox.getCenter(V(0, 0, 0)).applyMatrix4(m.matrix);
+      m.userData.center = c;
+      m.userData.base = m.position.clone();
+      var d = c.clone().sub(pivot);
+      d.y *= 0.55;
+      if (d.lengthSq() < 1e-4) d.set(0, 0, 1);
+      m.userData.dir = d.normalize().multiplyScalar(EXPLODE_FACTOR[m.userData.layer] || 0.5);
+      var mt = m.material;
+      if (mt.emissive) { m.userData.emissive0 = mt.emissive.getHex(); m.userData.emissiveI0 = mt.emissiveIntensity; }
+      m.userData.opacity0 = 1;
+    });
+
+    var byKey = {};
+    meshes.forEach(function (m) { (byKey[m.userData.key] = byKey[m.userData.key] || []).push(m); });
+    var keys = Object.keys(byKey);
+
+    function applyOpacity(m) {
+      var o = layerOpacity[m.userData.layer] * (m.userData.opacity0 != null ? m.userData.opacity0 : 1);
+      var mt = m.material;
+      if (mt.uniforms && mt.uniforms.uOpacity) { mt.uniforms.uOpacity.value = o; return; }
+      mt.opacity = o;
+      mt.transparent = o < 0.999;
+      mt.depthWrite = o > 0.6;
+      mt.needsUpdate = true;
+    }
+
+    var api = {
+      root: root,
+      groups: groups,
+      meshes: meshes,
+      keys: keys,
+      INFO: INFO,
+      LAYERS: LAYERS,
+      byKey: function (k) { return byKey[k] || []; },
+      layerOf: function (k) { return byKey[k] ? byKey[k][0].userData.layer : null; },
+      info: function (k) { return INFO[k] || { name: k, sys: '', desc: '', clin: '' }; },
+      setLayerVisible: function (id, on) { groups[id].visible = !!on; },
+      isLayerVisible: function (id) { return groups[id].visible; },
+      setLayerOpacity: function (id, v) { layerOpacity[id] = v; meshes.forEach(function (m) { if (m.userData.layer === id) applyOpacity(m); }); },
+      getLayerOpacity: function (id) { return layerOpacity[id]; },
+      setMeshOpacity: function (m, v) { m.userData.opacity0 = v; applyOpacity(m); },
+      setExplode: function (v) {
+        meshes.forEach(function (m) { m.position.copy(m.userData.base).addScaledVector(m.userData.dir, v); });
+      },
+      centerOf: function (k, target) {
+        target = target || V(0, 0, 0);
+        var list = byKey[k] || [];
+        box.makeEmpty();
+        root.updateMatrixWorld(true);
+        list.forEach(function (m) { box.expandByObject(m); });
+        return box.isEmpty() ? target.set(0, 0, 0) : box.getCenter(target);
+      },
+      highlight: function (k, color, intensity) {
+        meshes.forEach(function (m) {
+          var mt = m.material, on = k && m.userData.key === k;
+          if (mt.uniforms && mt.uniforms.uHi) { mt.uniforms.uHi.value = on ? 1 : 0; return; }
+          if (!mt.emissive) return;
+          if (on) { mt.emissive.setHex(color); mt.emissiveIntensity = intensity; }
+          else { mt.emissive.setHex(m.userData.emissive0); mt.emissiveIntensity = m.userData.emissiveI0; }
+        });
+      }
+    };
+    return api;
+  }
+
+  global.OrbitHeadNeck = { build: build, INFO: INFO, LAYERS: LAYERS };
+})(window);
+
+  </script>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const wrap = document.querySelector('.hero-visual');
+    const canvas = document.getElementById('heroCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+    scene.add(new THREE.HemisphereLight(0xfff4e2, 0x8a7a66, 0.6));
+    const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 5, 4); scene.add(key);
+    const rim = new THREE.DirectionalLight(0x7fb8ff, 1.4); rim.position.set(-4, 2, -3); scene.add(rim);
+
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    const H = window.OrbitHeadNeck.build(THREE);
+    document.getElementById('statCount').textContent = H.keys.length - 1;
+    const turntable = new THREE.Group();
+    turntable.add(H.root);
+    H.root.position.set(0, -1.75, 0.15);
+    scene.add(turntable);
+    H.byKey('cranium').forEach(m => H.setMeshOpacity(m, 0.42));
+    H.byKey('skullbase').forEach(m => H.setMeshOpacity(m, 0.6));
+
+    // Base ring
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.2, 96).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x4f97ee, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+    ring.position.y = -2.25; scene.add(ring);
+    const ring2 = ring.clone(); ring2.material = ring.material.clone(); ring2.scale.setScalar(1.25); ring2.material.opacity = 0.25; scene.add(ring2);
+
+    // Cycling layer showcase
+    const ALL = H.LAYERS.map(l => l.id);
+    const states = [
+      { label: 'Hologram skin', on: ['skin', 'vessels', 'nerves', 'organs', 'bones'] },
+      { label: 'Muscles', on: ['skin', 'muscles', 'vessels', 'organs', 'bones', 'nerves'] },
+      { label: 'Vessels & nerves', on: ['vessels', 'nerves', 'organs', 'bones'] },
+      { label: 'Skeleton & brain', on: ['bones', 'nerves'] }
+    ];
+    const op = {}, target = {};
+    ALL.forEach(id => { op[id] = 0; target[id] = 0; });
+    const chip = document.getElementById('layerChip');
+    let si = 0;
+    function applyState(i) {
+      ALL.forEach(id => target[id] = states[i].on.includes(id) ? 1 : 0);
+      chip.textContent = 'Layer · ' + states[i].label;
+    }
+    applyState(0);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) setInterval(() => { si = (si + 1) % states.length; applyState(si); }, 3600);
+
+    // Anchored labels
+    const anchorsEl = document.getElementById('anchors');
+    const anchorDefs = [
+      { label: 'Cerebrum', sub: 'Nervous system', p: [0.25, 3.35, 0.3] },
+      { label: 'Common carotid', sub: 'Arterial', p: [-0.31, 0.75, 0.16] },
+      { label: 'Hyoid bone', sub: 'C3 level', p: [0, 1.58, 0.44] },
+      { label: 'C1 · Atlas', sub: 'Cervical spine', p: [0.4, 1.98, -0.48] }
+    ].map(a => {
+      const el = document.createElement('div');
+      el.className = 'anchor right';
+      el.innerHTML = '<span class="stem"></span><span class="pin"></span><span class="tag">' + a.label + '<small>' + a.sub + '</small></span>';
+      anchorsEl.appendChild(el);
+      return { el, local: new THREE.Vector3(...a.p) };
+    });
+
+    // Sizing
+    function resize() {
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      const narrow = w < 700;
+      camera.position.set(0, 0.35, narrow ? 13 : 12.2);
+      camera.lookAt(0, -0.05, 0);
+      camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(wrap);
+    resize();
+
+    // Drag to rotate
+    let rotY = 0.5, vel = 0.0028, dragging = false, lastX = 0, tilt = 0, tiltT = 0;
+    let downAt = null;
+    canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; downAt = { x: e.clientX, y: e.clientY }; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
+    // A tap/click (not a drag) on the model opens the Head & Neck page.
+    canvas.addEventListener('pointerup', e => {
+      if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) location.href = 'head-neck.html';
+      downAt = null;
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (dragging) { const dx = e.clientX - lastX; lastX = e.clientX; rotY += dx * 0.01; vel = dx * 0.0006; }
+      else { const r = canvas.getBoundingClientRect(); tiltT = ((e.clientY - r.top) / r.height - 0.5) * 0.25; }
+    });
+    addEventListener('pointerup', () => { dragging = false; });
+
+    const v = new THREE.Vector3(), pivot = new THREE.Vector3(), camDir = new THREE.Vector3();
+    let visible = true;
+    new IntersectionObserver(([en]) => visible = en.isIntersecting).observe(wrap);
+    const clock = new THREE.Clock();
+    renderer.setAnimationLoop(() => {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (!visible) return;
+      if (!dragging) { vel += (0.0028 - vel) * 0.02; if (!reduced) rotY += vel * dt * 60; }
+      tilt += (tiltT - tilt) * 0.05;
+      turntable.rotation.set(tilt, rotY, 0);
+      ALL.forEach(id => {
+        op[id] += (target[id] - op[id]) * Math.min(1, dt * 4);
+        H.setLayerVisible(id, op[id] > 0.02);
+        H.setLayerOpacity(id, op[id]);
+      });
+      const t = clock.elapsedTime;
+      ring.material.opacity = 0.35 + 0.2 * Math.sin(t * 2);
+      ring2.scale.setScalar(1.2 + 0.08 * Math.sin(t * 1.3));
+      renderer.render(scene, camera);
+
+      // Project labels
+      turntable.updateMatrixWorld(true);
+      pivot.set(0, 1.9, -0.1); H.root.localToWorld(pivot);
+      camDir.copy(camera.position).sub(pivot).normalize();
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      const midX = pivot.clone().project(camera).x;
+      anchorDefs.forEach(a => {
+        v.copy(a.local); H.root.localToWorld(v);
+        const facing = v.clone().sub(pivot).normalize().dot(camDir);
+        const s = v.project(camera);
+        const x = (s.x * 0.5 + 0.5) * w, y = (-s.y * 0.5 + 0.5) * h;
+        a.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+        a.el.style.opacity = Math.max(0, Math.min(1, (facing + 0.1) / 0.35)).toFixed(2);
+        const right = s.x >= midX;
+        a.el.classList.toggle('right', right);
+        a.el.classList.toggle('left', !right);
+      });
+    });
+  </script>
+  <!-- QR code: always points at the Head & Neck page on whatever address the site is served from -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script>
+  (function () {
+    var box = document.getElementById('qrBox'), note = document.getElementById('qrNote'), dl = document.getElementById('qrDownload');
+    if (!box) return;
+    var url = null;
+    try { if (/^https?:$/.test(location.protocol)) url = new URL(box.getAttribute('data-target') || 'head-neck.html', location.href).href; } catch (e) {}
+    if (!url || typeof qrcode !== 'function') {
+      box.textContent = 'QR appears when the site is opened from a web address';
+      if (note) note.textContent = 'Run serve.ps1 or put the site online (see HOW-TO-RUN.txt).';
+      if (dl) dl.hidden = true;
+      return;
+    }
+    var qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    if (note) {
+      note.textContent = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+        ? 'This code points to localhost, which only opens on this computer. Use Wi-Fi mode or put the site online (see HOW-TO-RUN.txt) and it updates itself.'
+        : url;
+    }
+    if (dl) dl.addEventListener('click', function () {
+      var svg = qr.createSvgTag({ cellSize: 12, margin: 4 });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      a.download = 'orbit-mednova-head-neck-qr.svg';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+  })();
+  </script>
+</body>
+</html>

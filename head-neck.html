@@ -1,0 +1,1573 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <title>Head & Neck 3D — Orbit MedNova</title>
+  <meta name="description" content="Interactive 3D and AR model of the head and neck: skull, cervical spine, vessels, nerves, muscles and airway." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+/* Orbit — shared design tokens & components */
+:root {
+  --sand: #cdc3ad;
+  --sand-2: #c3b89f;
+  --sand-3: #b6aa8e;
+  --paper: #e4ddcc;
+  --ink: #1b2230;
+  --ink-2: #3a3f48;
+  --muted: #6a645a;
+  --line: rgba(40, 32, 20, 0.14);
+  --blue: #2a72e0;
+  --blue-2: #5a9fe6;
+  --sky: #55c6ff;
+  --orange: #ee7418;
+  --orange-2: #ff9a3c;
+  --glass: rgba(236, 230, 214, 0.42);
+  --glass-strong: rgba(232, 226, 210, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --shadow: 0 10px 40px -12px rgba(60, 45, 20, 0.35);
+  --radius: 18px;
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--sand);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- Nav ---------- */
+.nav {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 18px auto 0;
+  max-width: 1240px;
+  width: calc(100% - 32px);
+  padding: 10px 10px 10px 18px;
+  border-radius: 999px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.02em; color: var(--blue); }
+.brand svg { width: 36px; height: 36px; }
+.nav-links { display: flex; gap: 26px; margin-left: auto; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.nav-links a { position: relative; padding: 6px 0; transition: color .2s; }
+.nav-links a:hover, .nav-links a.active { color: var(--blue); }
+.nav-links a.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px; background: var(--blue); }
+.nav .btn { margin-left: 8px; }
+.nav-burger { display: none; margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.4); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 20px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; letter-spacing: -0.005em;
+  border: 1.5px solid transparent; white-space: nowrap;
+  transition: transform .15s ease, box-shadow .2s ease, background .2s ease, border-color .2s;
+}
+.btn svg { width: 17px; height: 17px; flex: none; }
+.btn:active { transform: translateY(1px) scale(.99); }
+.btn-primary { color: #fff; background: linear-gradient(135deg, var(--blue-2), var(--blue)); box-shadow: 0 8px 22px -8px rgba(44, 107, 224, .75), inset 0 1px 0 rgba(255,255,255,.35); }
+.btn-primary:hover { box-shadow: 0 12px 28px -8px rgba(44, 107, 224, .9), inset 0 1px 0 rgba(255,255,255,.35); transform: translateY(-1px); }
+.btn-orange { color: #fff; background: linear-gradient(135deg, var(--orange-2), var(--orange)); box-shadow: 0 8px 22px -8px rgba(238, 116, 24, .7); }
+.btn-orange:hover { transform: translateY(-1px); }
+.btn-ghost { border-color: rgba(27, 34, 48, .55); background: rgba(255,255,255,.12); }
+.btn-ghost:hover { background: rgba(255,255,255,.45); border-color: var(--ink); }
+.btn-sm { height: 36px; padding: 0 15px; font-size: 13px; }
+.btn-icon { width: 36px; padding: 0; }
+
+.eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.eyebrow svg { width: 18px; height: 18px; color: var(--ink-2); }
+
+.grad-blue { background: linear-gradient(100deg, #2f7cf0 0%, #2a5fd0 60%, #3b8df5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.grad-orange { background: linear-gradient(100deg, #f28a1e 0%, #e9650f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,.55); border: 1px solid var(--glass-border); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex; flex-direction: column; gap: 4px;
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+    padding: 12px; border-radius: 20px;
+    background: var(--glass-strong); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--shadow);
+  }
+  .nav-links.open a { padding: 10px 12px; }
+  .nav-burger { display: inline-grid; place-items: center; }
+  .nav .btn.nav-cta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+  </style>
+  <style>
+    html, body { height: 100%; }
+    body { overflow: hidden; background: radial-gradient(900px 700px at 50% 45%, #dcd3bf 0%, #cdc3ad 55%, #bdb196 100%); }
+    .bg-grid { position: fixed; inset: 0; pointer-events: none; opacity: .5;
+      background-image: linear-gradient(rgba(60,50,35,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(60,50,35,.07) 1px, transparent 1px);
+      background-size: 48px 48px; mask-image: radial-gradient(closest-side, #000 30%, transparent 100%); -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 100%); }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+    .nav { position: fixed; left: 0; right: 0; margin: 14px auto 0; }
+    .crumb { font-size: 13px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    .crumb b { color: var(--ink); }
+    .nav-actions { margin-left: auto; display: flex; gap: 8px; }
+
+    /* Panels */
+    .panel { position: fixed; z-index: 10; border-radius: 22px; }
+    .left { top: 92px; left: 16px; bottom: 16px; width: 290px; display: flex; flex-direction: column; overflow: hidden; }
+    .right { top: 92px; right: 16px; width: 340px; max-height: calc(100% - 108px); overflow: auto; padding: 22px; }
+    .tabs { display: flex; gap: 4px; margin: 12px 12px 4px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,.35); }
+    .tabs button { flex: 1; height: 34px; border: 0; border-radius: 9px; background: transparent; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .tabs button[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 2px 8px -3px rgba(0,0,0,.2); }
+    .tabpane { flex: 1; overflow: auto; padding: 8px 16px 18px; }
+    .tabpane[hidden] { display: none; }
+    .h { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 16px 0 10px; }
+
+    .layer { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.35); margin-bottom: 8px; border: 1px solid transparent; transition: background .2s, opacity .2s; }
+    .layer:hover { background: rgba(255,255,255,.55); }
+    .layer.off { opacity: .55; }
+    .layer label { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .layer .dot { width: 11px; height: 11px; box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.12); }
+    .switch { position: relative; width: 36px; height: 21px; flex: none; }
+    .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+    .switch span { position: absolute; inset: 0; border-radius: 99px; background: rgba(27,34,48,.22); transition: background .2s; pointer-events: none; }
+    .switch span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+    .switch input:checked + span { background: var(--blue); }
+    .switch input:checked + span::after { transform: translateX(15px); }
+    .switch input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .layer input[type=range] { grid-column: 1 / -1; }
+
+    input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: transparent; cursor: pointer; }
+    input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--blue) var(--p, 100%), rgba(27,34,48,.15) var(--p, 100%)); }
+    input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(27,34,48,.15); }
+    input[type=range]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--blue); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #fff; border: 2px solid var(--blue); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+    input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--blue); }
+
+    .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .seg button { height: 34px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.4); font-size: 12.5px; font-weight: 700; }
+    .seg button:hover { background: #fff; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 600; margin: 10px 0; }
+    .tools { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+    .search-box { position: sticky; top: 0; padding: 4px 0 10px; background: transparent; }
+    .search-box input { width: 100%; height: 40px; border-radius: 12px; border: 1px solid var(--line); padding: 0 14px; font: inherit; font-size: 13.5px; background: rgba(255,255,255,.7); outline: none; }
+    .search-box input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(44,107,224,.15); }
+    .slist h4 { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .slist button { display: block; width: 100%; text-align: left; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+    .slist button:hover { background: rgba(255,255,255,.6); }
+    .slist button.sel { background: var(--blue); color: #fff; }
+    .slist .empty { font-size: 13px; color: var(--muted); padding: 10px; }
+
+    /* Info card */
+    .info-empty h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+    .info-empty p { margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+    .tips { display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); }
+    .tips div { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,.4); }
+    .tips kbd { font: inherit; font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 6px; background: #fff; border: 1px solid var(--line); min-width: 54px; text-align: center; }
+    .info-card h2 { margin: 12px 0 4px; font-size: 25px; letter-spacing: -0.025em; line-height: 1.15; }
+    .info-card .sys { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .info-card p { font-size: 14px; line-height: 1.65; color: var(--ink-2); margin: 14px 0; }
+    .clin { padding: 14px 16px; border-radius: 14px; background: rgba(238,116,24,.1); border: 1px solid rgba(238,116,24,.25); font-size: 13.5px; line-height: 1.6; }
+    .clin b { display: flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #b85710; margin-bottom: 4px; }
+    .close-x { float: right; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.5); display: grid; place-items: center; }
+
+    /* Tooltip */
+    #tip { position: fixed; z-index: 30; pointer-events: none; padding: 7px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: #fff; background: rgba(27,34,48,.88); transform: translate(14px, 14px); opacity: 0; transition: opacity .12s; white-space: nowrap; }
+    #tip small { display: block; font-weight: 500; opacity: .7; font-size: 11px; }
+
+    /* Quiz */
+    .quiz { position: fixed; z-index: 15; top: 92px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 20px; border-radius: 999px; transition: background .25s, box-shadow .25s; }
+    .quiz[hidden] { display: none; }
+    .quiz .q { font-size: 14px; font-weight: 600; }
+    .quiz .q b { font-size: 16px; color: var(--blue); }
+    .quiz .score { font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
+    .quiz.ok { background: rgba(47,191,113,.35); }
+    .quiz.bad { background: rgba(217,58,63,.3); }
+    .toast { position: fixed; z-index: 40; left: 50%; bottom: 80px; transform: translate(-50%, 20px); opacity: 0; padding: 12px 18px; border-radius: 14px; background: rgba(27,34,48,.92); color: #fff; font-size: 14px; font-weight: 600; transition: opacity .25s, transform .25s; pointer-events: none; max-width: calc(100% - 32px); text-align: center; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .hint-bottom { position: fixed; z-index: 5; left: 50%; bottom: 18px; transform: translateX(-50%); font-size: 12px; color: var(--muted); display: flex; gap: 16px; white-space: nowrap; }
+    .loading { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--sand); transition: opacity .5s; }
+    .loading.done { opacity: 0; pointer-events: none; }
+    .loader { width: 54px; height: 54px; border-radius: 50%; border: 3px solid rgba(44,107,224,.2); border-top-color: var(--blue); animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* AR */
+    dialog { border: 0; padding: 0; border-radius: 24px; max-width: 440px; width: calc(100% - 32px); background: var(--paper); color: var(--ink); box-shadow: 0 40px 80px -20px rgba(0,0,0,.45); }
+    dialog::backdrop { background: rgba(27,34,48,.45); backdrop-filter: blur(4px); }
+    .dlg { padding: 28px; }
+    .dlg h3 { margin: 0 0 10px; font-size: 22px; letter-spacing: -0.02em; }
+    .dlg p, .dlg li { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+    .dlg ul { padding-left: 18px; margin: 10px 0 18px; }
+    .dlg .url { display: flex; gap: 8px; margin: 14px 0 20px; }
+    .qr-card { display: flex; gap: 14px; align-items: center; margin-top: 16px; padding: 12px; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+    .qr-box { width: 112px; height: 112px; flex: none; display: grid; place-items: center; color: var(--muted); font-size: 11px; text-align: center; line-height: 1.4; }
+    .qr-box svg { width: 100%; height: 100%; display: block; }
+    .qr-txt { display: flex; flex-direction: column; gap: 4px; }
+    .qr-txt b { font-size: 14px; }
+    .qr-txt small { font-size: 12px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+    .qr-dl { align-self: flex-start; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--blue); font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .qr-dl[hidden] { display: none; }
+    .dlg .url input { flex: 1; min-width: 0; height: 40px; border-radius: 10px; border: 1px solid var(--line); padding: 0 12px; font: inherit; font-size: 12.5px; background: #fff; }
+    #arOverlay { display: none; }
+    body.in-ar #arOverlay { display: block; position: fixed; inset: 0; pointer-events: auto; touch-action: none; }
+    .ar-info { position: absolute; left: 12px; right: 12px; bottom: 132px; padding: 14px 16px; border-radius: 18px; background: rgba(250,247,240,.94); color: var(--ink); box-shadow: 0 12px 30px -10px rgba(0,0,0,.45); max-height: 38vh; overflow: auto; }
+    .ar-info[hidden] { display: none; }
+    .ar-info .ar-close { float: right; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 18px; line-height: 1; }
+    .ar-info .sys { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .ar-info h4 { margin: 4px 0 6px; font-size: 19px; letter-spacing: -0.02em; }
+    .ar-info p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+    .ar-info .clin { padding: 10px 12px; font-size: 13px; }
+    .ar-hint { position: absolute; left: 0; right: 0; bottom: 118px; text-align: center; font-size: 12px; font-weight: 600; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.7); pointer-events: none; }
+    body.in-ar #arOverlay .ar-top { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: auto; }
+    body.in-ar #arOverlay .ar-msg { padding: 10px 14px; border-radius: 14px; background: rgba(27,34,48,.75); color: #fff; font-size: 14px; font-weight: 600; }
+    body.in-ar #arOverlay .ar-bottom { position: absolute; left: 12px; right: 12px; bottom: 22px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; pointer-events: auto; }
+    .ar-btn { height: 44px; min-width: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: rgba(255,255,255,.9); color: var(--ink); font-size: 13px; font-weight: 700; }
+    .ar-btn.on { background: var(--blue); color: #fff; }
+    #xrHolder { display: none; }
+
+    /* Live camera mode */
+    #camFeed { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; background: #000; }
+    #camFeed.mirror { transform: scaleX(-1); }
+    body.cam-on { background: #000; }
+    body.cam-on #camFeed { display: block; }
+    body.cam-on .bg-grid, body.cam-on .hint-bottom { display: none; }
+    .cam-prompt { position: fixed; z-index: 45; left: 50%; bottom: 84px; transform: translateX(-50%); width: min(420px, calc(100% - 24px)); padding: 18px; border-radius: 22px; background: var(--glass-strong); }
+    .cam-prompt[hidden] { display: none; }
+    .cam-prompt b { display: block; font-size: 17px; letter-spacing: -0.01em; }
+    .cam-prompt p { margin: 6px 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+    .cam-prompt .row2 { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cam-recenter { position: fixed; z-index: 12; right: 16px; bottom: 24px; display: none; background: rgba(250,247,240,.9); border-color: var(--glass-border); }
+    body.gyro .cam-recenter { display: inline-flex; }
+    @media (max-width: 960px) { .cam-recenter { right: 12px; bottom: 70px; } }
+
+    .mob-btns { display: none; }
+    @media (max-width: 960px) {
+      .crumb { display: none; }
+      .left { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 58vh; border-radius: 22px 22px 0 0; transform: translateY(105%); transition: transform .3s ease; }
+      .left.open { transform: none; }
+      .right { top: auto; left: 10px; right: 10px; bottom: 74px; width: auto; max-height: 44vh; transform: translateY(130%); transition: transform .3s ease; }
+      .right.open { transform: none; }
+      .mob-btns { position: fixed; z-index: 12; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; gap: 8px; }
+      .mob-btns .btn { background: rgba(250,247,240,.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-color: var(--glass-border); }
+      .hint-bottom { display: none; }
+      .quiz { top: 84px; width: calc(100% - 24px); justify-content: space-between; padding-left: 16px; gap: 8px; }
+      .quiz .q { font-size: 13px; }
+      .nav-actions .btn span.lbl { display: none; }
+      .nav-actions .btn { padding: 0 12px; }
+      body.panel-open .mob-btns { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+    <linearGradient id="omBlue" x1="0" y1="0" x2="1" y2="0.15">
+      <stop offset="0" stop-color="#2aa6e0"/>
+      <stop offset="0.55" stop-color="#2667b8"/>
+      <stop offset="1" stop-color="#25398a"/>
+    </linearGradient>
+    <linearGradient id="omTail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1b80c8"/>
+      <stop offset="1" stop-color="#2a6fbe"/>
+    </linearGradient>
+    <linearGradient id="omCore" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f08a2c"/>
+      <stop offset="1" stop-color="#e8483c"/>
+    </linearGradient>
+  </defs><symbol id="om-logo" viewBox="200 280 620 690">
+  <!-- unwinding tail into a spiral -->
+  <path d="M705 742 C 640 850, 480 945, 330 946 A 90 90 0 0 1 318 765 A 80 80 0 0 1 318 925 A 62 62 0 0 1 318 801 A 46 46 0 0 1 318 893 A 30 30 0 0 1 318 833 A 16 16 0 0 1 318 865"
+        fill="none" stroke="url(#omTail)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- concentric rings -->
+  <circle cx="555" cy="545" r="255" fill="url(#omBlue)"/>
+  <circle cx="555" cy="545" r="228" fill="#e59b28"/>
+  <circle cx="555" cy="545" r="185" fill="url(#omBlue)"/>
+  <circle cx="555" cy="545" r="135" fill="#e59b28"/>
+  <circle cx="555" cy="545" r="70" fill="url(#omBlue)"/>
+  <circle cx="555" cy="545" r="46" fill="url(#omCore)"/>
+  <circle cx="555" cy="545" r="33" fill="#d4245a"/>
+  <circle cx="555" cy="545" r="19" fill="#e59b28"/>
+</symbol></svg>
+  <div class="bg-grid"></div>
+  <video id="camFeed" playsinline muted autoplay aria-hidden="true"></video>
+  <canvas id="stage" tabindex="0" aria-label="Interactive 3D head and neck model. Drag to rotate, scroll to zoom, click a structure to read about it."></canvas>
+
+  <header class="nav glass">
+    <a class="brand" href="index.html" aria-label="Orbit MedNova home"><svg viewBox="0 0 620 690" aria-hidden="true"><use href="#om-logo"/></svg>Orbit MedNova</a>
+    <div class="crumb"><a href="index.html">Regions</a> / <b>Head &amp; Neck</b></div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm" id="camBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span class="lbl">Camera</span>
+      </button>
+      <button class="btn btn-ghost btn-sm" id="quizBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+        <span class="lbl">Quiz mode</span>
+      </button>
+      <button class="btn btn-primary btn-sm" id="arBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="m12 7 3 1.7v3.4L12 13.8 9 12.1V8.7z"/></svg>
+        <span class="lbl">View in AR</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Left: layers & structures -->
+  <aside class="panel left glass" id="leftPanel" aria-label="Model controls">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="paneLayers" id="tabLayers">Layers</button>
+      <button role="tab" aria-selected="false" aria-controls="paneList" id="tabList">Structures</button>
+    </div>
+    <div class="tabpane" id="paneLayers" role="tabpanel">
+      <div class="h">Tissue layers</div>
+      <div id="layerList"></div>
+      <div class="h">Exploded view</div>
+      <input type="range" id="explode" min="0" max="1" step="0.01" value="0" aria-label="Explode layers apart" />
+      <div class="h">Camera</div>
+      <div class="seg">
+        <button data-view="front">Front</button><button data-view="side">Side</button><button data-view="back">Back</button><button data-view="top">Top</button>
+      </div>
+      <div class="row">Auto-rotate
+        <span class="switch"><input type="checkbox" id="autoRotate" aria-label="Auto-rotate" /><span></span></span>
+      </div>
+      <div class="tools">
+        <button class="btn btn-ghost btn-sm" id="resetBtn" type="button">Reset view</button>
+        <button class="btn btn-ghost btn-sm" id="showAllBtn" type="button">Show all</button>
+      </div>
+    </div>
+    <div class="tabpane" id="paneList" role="tabpanel" hidden>
+      <div class="search-box"><input id="structSearch" type="search" placeholder="Search structures…" aria-label="Search structures" /></div>
+      <div class="slist" id="structList"></div>
+    </div>
+  </aside>
+
+  <!-- Right: info -->
+  <aside class="panel right glass" id="infoPanel" aria-live="polite">
+    <div class="info-empty" id="infoEmpty">
+      <span class="eyebrow">Head &amp; Neck · 3D</span>
+      <h2 style="margin-top:12px">Tap any structure</h2>
+      <p>Select a bone, vessel, nerve or muscle to see what it is, what it does and why it matters clinically.</p>
+      <div class="tips">
+        <div><kbd>Drag</kbd>Rotate the model</div>
+        <div><kbd>Scroll</kbd>Zoom in and out</div>
+        <div><kbd>Right-drag</kbd>Pan the view</div>
+        <div><kbd>Layers</kbd>Peel tissue away</div>
+      </div>
+    </div>
+    <div class="info-card" id="infoCard" hidden>
+      <button class="close-x" id="closeInfo" aria-label="Clear selection">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <span class="chip" id="infoLayer"><span class="dot"></span><span></span></span>
+      <h2 id="infoName"></h2>
+      <div class="sys" id="infoSys"></div>
+      <p id="infoDesc"></p>
+      <div class="clin"><b>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Clinical note</b><span id="infoClin"></span></div>
+      <div class="tools">
+        <button class="btn btn-primary btn-sm" id="focusBtn" type="button">Focus</button>
+        <button class="btn btn-ghost btn-sm" id="isolateBtn" type="button">Isolate</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="quiz glass" id="quizBar" hidden>
+    <span class="q">Find: <b id="quizTarget">—</b></span>
+    <span class="score" id="quizScore">0 / 0</span>
+    <button class="btn btn-ghost btn-sm" id="quizSkip" type="button">Skip</button>
+    <button class="btn btn-ghost btn-sm btn-icon" id="quizEnd" type="button" aria-label="End quiz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="cam-prompt" id="camPrompt" hidden role="dialog" aria-label="Open camera">
+    <b>See it in your room</b>
+    <p>Open your camera and the head &amp; neck appears in front of you. Move your phone to look around it, drag to turn it, pinch to resize.</p>
+    <div class="row2">
+      <button class="btn btn-primary btn-sm" id="camYes" type="button">Open camera</button>
+      <button class="btn btn-ghost btn-sm" id="camAR" type="button" hidden>Place on a table (AR)</button>
+      <button class="btn btn-ghost btn-sm" id="camNo" type="button">Not now</button>
+    </div>
+  </div>
+  <button class="btn btn-sm cam-recenter" id="camRecenter" type="button">Bring it in front of me</button>
+
+  <div class="mob-btns">
+    <button class="btn btn-sm" id="mobLayers" type="button">Layers &amp; list</button>
+    <button class="btn btn-sm" id="mobInfo" type="button">Info</button>
+  </div>
+  <div class="hint-bottom"><span>Drag to rotate</span><span>·</span><span>Scroll to zoom</span><span>·</span><span>Click to identify</span></div>
+  <div id="tip"></div>
+  <div class="toast" id="toast"></div>
+  <div class="loading" id="loading"><div class="loader" aria-label="Loading model"></div></div>
+
+  <dialog id="arDialog">
+    <div class="dlg">
+      <h3>AR isn't available on this device</h3>
+      <p>Augmented reality runs through WebXR. To place the model in your room, open this page on:</p>
+      <ul>
+        <li>An Android phone with Google Play Services for AR, in Chrome</li>
+        <li>A WebXR headset browser, such as Meta Quest Browser</li>
+      </ul>
+      <p style="margin:0">On iPhone and iPad, open this page in Safari and tap “View in AR” to place the model with Apple Quick Look. You can keep exploring the full 3D model here.</p>
+      <div class="qr-card">
+        <div class="qr-box" id="qrBox" data-target="head-neck.html#ar" aria-label="QR code that opens this page on your phone"></div>
+        <div class="qr-txt">
+          <b>Scan with your phone</b>
+          <small id="qrNote">Opens this page on your phone.</small>
+          <button class="qr-dl" id="qrDownload" type="button">Download QR code</button>
+        </div>
+      </div>
+      <div class="url"><input id="pageUrl" readonly aria-label="Page link" /><button class="btn btn-ghost btn-sm" id="copyUrl" type="button">Copy link</button></div>
+      <button class="btn btn-primary" id="closeDlg" type="button" style="width:100%">Keep exploring in 3D</button>
+    </div>
+  </dialog>
+
+  <div id="arOverlay">
+    <div class="ar-top">
+      <span class="ar-msg" id="arMsg">Move your phone slowly to find a surface…</span>
+      <button class="ar-btn" id="arExit" type="button">Exit</button>
+    </div>
+    <div class="ar-info" id="arInfo" hidden>
+      <button class="ar-close" id="arInfoClose" type="button" aria-label="Close">×</button>
+      <div class="sys" id="arInfoSys"></div>
+      <h4 id="arInfoName"></h4>
+      <p id="arInfoDesc"></p>
+      <div class="clin"><b>Clinical note</b><span id="arInfoClin"></span></div>
+    </div>
+    <div class="ar-hint" id="arHint">Tap a structure to identify it · Pinch to resize · Twist to rotate</div>
+    <div class="ar-bottom" id="arBottom"></div>
+  </div>
+  <div id="xrHolder"></div>
+
+  <script>
+/*
+ * Orbit — procedural Head & Neck anatomy model for Three.js.
+ * Classic script (works from file://). Exposes window.OrbitHeadNeck.build(THREE).
+ * Units: 1 unit ≈ 9–10 cm. Origin at the sternal notch, face looks toward +Z.
+ */
+(function (global) {
+  'use strict';
+
+  var INFO = {
+    skin: { name: 'Skin & superficial fascia', sys: 'Integumentary', desc: 'Outer covering of the head and neck. In the neck the superficial fascia also contains the thin platysma muscle and the external jugular vein.', clin: 'Neck incisions are placed along skin-tension (Langer’s) lines so scars heal flat and less visibly.' },
+
+    cranium: { name: 'Cranium (calvaria)', sys: 'Skeletal', desc: 'Bony vault built from the frontal, parietal, temporal, occipital, sphenoid and ethmoid bones, joined by fibrous sutures. Protects the brain.', clin: 'The pterion — where four bones meet at the temple — overlies the middle meningeal artery. A fracture here can cause an extradural haematoma.' },
+    skullbase: { name: 'Skull base', sys: 'Skeletal', desc: 'Floor of the cranial cavity, pierced by foramina for cranial nerves and vessels, including the foramen magnum for the brainstem.', clin: 'Basilar skull fractures may show Battle’s sign (bruising over the mastoid) or “raccoon eyes”.' },
+    maxilla: { name: 'Maxilla & nasal aperture', sys: 'Skeletal', desc: 'The paired maxillae form the upper jaw, the front of the hard palate, part of the orbital floor and the margins of the piriform (nasal) aperture. They contain the maxillary sinuses.', clin: 'Le Fort I–III fracture patterns describe how the midface separates from the skull base.' },
+    orbit: { name: 'Orbit', sys: 'Skeletal', desc: 'Pyramidal bony socket formed by seven bones. Holds the eyeball, extraocular muscles, nerves, vessels and orbital fat.', clin: 'A blow-out fracture of the thin orbital floor can trap the inferior rectus, causing double vision on looking up.' },
+    zygomatic: { name: 'Zygoma & zygomatic arch', sys: 'Skeletal', desc: 'The cheekbone. Its temporal process joins the temporal bone to form the arch, which gives origin to masseter.', clin: 'A depressed arch fracture can press on the coronoid process and limit mouth opening.' },
+    mandible: { name: 'Mandible', sys: 'Skeletal', desc: 'The only movable bone of the skull: a U-shaped body with two rami that articulate at the temporomandibular joints. Holds the lower teeth.', clin: 'The mandible often fractures in two places (ring principle). The inferior alveolar nerve runs inside it, so fractures can numb the lower lip.' },
+    teeth: { name: 'Teeth', sys: 'Skeletal / dental', desc: 'Adults have 32 permanent teeth set in alveolar sockets of the maxilla and mandible: incisors, canines, premolars and molars.', clin: 'Infection from lower molars can spread to the floor of the mouth (Ludwig’s angina) and threaten the airway.' },
+    mastoid: { name: 'Mastoid process', sys: 'Skeletal', desc: 'Projection of the temporal bone behind the ear. Attachment of sternocleidomastoid; filled with air cells that connect to the middle ear.', clin: 'Untreated middle-ear infection can spread into the air cells (mastoiditis).' },
+    atlas: { name: 'C1 — Atlas', sys: 'Skeletal', desc: 'Ring-shaped first cervical vertebra with no body. It carries the skull at the atlanto-occipital joints (the “yes” nod).', clin: 'Axial loading, such as diving into shallow water, can burst the ring — a Jefferson fracture.' },
+    axis: { name: 'C2 — Axis', sys: 'Skeletal', desc: 'Carries the dens (odontoid process), the pivot the atlas turns around (the “no” rotation).', clin: 'Hangman’s fracture: bilateral fracture through the pars of C2 from forced hyperextension.' },
+    c3: { name: 'C3 vertebra', sys: 'Skeletal', desc: 'Typical cervical vertebra: small body, bifid spinous process and transverse foramina carrying the vertebral artery. The hyoid sits at this level.', clin: 'Cervical spine injury must be assumed in any major head trauma until cleared.' },
+    c4: { name: 'C4 vertebra', sys: 'Skeletal', desc: 'Typical cervical vertebra at the level of the upper thyroid cartilage and the carotid bifurcation.', clin: 'C4 contributes to the phrenic nerve (C3–C5), which drives the diaphragm.' },
+    c5: { name: 'C5 vertebra', sys: 'Skeletal', desc: 'Typical cervical vertebra. The C5 root supplies the shoulder abductors and biceps.', clin: 'C5–C6 is one of the most common levels for cervical disc prolapse.' },
+    c6: { name: 'C6 vertebra', sys: 'Skeletal', desc: 'Level of the cricoid cartilage, where the larynx becomes the trachea and the pharynx becomes the oesophagus. Its anterior (carotid) tubercle is prominent.', clin: 'The carotid tubercle of C6 is a landmark for stellate ganglion block.' },
+    c7: { name: 'C7 — Vertebra prominens', sys: 'Skeletal', desc: 'Long, non-bifid spinous process that is easy to feel at the base of the neck. The vertebral artery usually does not pass through its transverse foramen.', clin: 'Used as the starting landmark when counting vertebrae down the back.' },
+    disc: { name: 'Intervertebral discs', sys: 'Skeletal', desc: 'Fibrocartilage pads with a gel-like nucleus pulposus inside an annulus fibrosus. They absorb load and allow movement.', clin: 'C5–C6 and C6–C7 herniations commonly compress the C6 and C7 nerve roots.' },
+    hyoid: { name: 'Hyoid bone', sys: 'Skeletal', desc: 'U-shaped bone at C3 held in place only by muscles and ligaments. It anchors the tongue and suspends the larynx.', clin: 'A fractured hyoid is a classic forensic sign of manual strangulation.' },
+    clavicle: { name: 'Clavicle', sys: 'Skeletal', desc: 'S-shaped strut between the sternum and scapula; forms the lower border of the posterior triangle of the neck.', clin: 'Most clavicle fractures occur at the junction of the middle and lateral thirds.' },
+    manubrium: { name: 'Manubrium of sternum', sys: 'Skeletal', desc: 'Upper part of the sternum. Its jugular (suprasternal) notch is a key surface landmark at the root of the neck.', clin: 'Tracheal deviation is checked by palpating just above the suprasternal notch.' },
+    thyroidcart: { name: 'Thyroid cartilage', sys: 'Cartilage / larynx', desc: 'Largest laryngeal cartilage. Its two laminae meet in front as the laryngeal prominence (Adam’s apple) at C4–C5.', clin: 'The cricothyroid membrane lies just below it — the site for an emergency cricothyroidotomy.' },
+    cricoid: { name: 'Cricoid cartilage', sys: 'Cartilage / larynx', desc: 'The only complete cartilage ring in the airway, at C6. Marks the start of the trachea and oesophagus.', clin: 'Cricoid pressure was historically used during rapid-sequence intubation to compress the oesophagus.' },
+
+    brain: { name: 'Cerebrum', sys: 'Nervous', desc: 'Largest part of the brain: two hemispheres divided by the longitudinal fissure, with the cortex folded into gyri and sulci.', clin: 'Middle cerebral artery strokes typically cause weakness of the opposite face and arm.' },
+    cerebellum: { name: 'Cerebellum', sys: 'Nervous', desc: 'Sits in the posterior cranial fossa and coordinates movement, balance and motor learning.', clin: 'Lesions cause same-side ataxia, intention tremor and difficulty with rapid alternating movements.' },
+    spinalcord: { name: 'Brainstem & spinal cord', sys: 'Nervous', desc: 'The medulla continues through the foramen magnum as the spinal cord, which runs in the vertebral canal carrying ascending and descending tracts.', clin: '“C3, 4, 5 keeps the diaphragm alive” — cord injury at or above this level can stop breathing.' },
+    vagus: { name: 'Vagus nerve (CN X)', sys: 'Nervous', desc: 'Runs down the carotid sheath between the carotid artery and the internal jugular vein. Motor to the larynx and pharynx and parasympathetic to the chest and abdomen.', clin: 'Its recurrent laryngeal branch is at risk in thyroid surgery; injury causes hoarseness.' },
+    accessory: { name: 'Accessory nerve (CN XI)', sys: 'Nervous', desc: 'Motor to sternocleidomastoid and trapezius. It crosses the posterior triangle just under the skin.', clin: 'Injury during lymph-node biopsy in the posterior triangle causes a drooping shoulder and weak shrug.' },
+    hypoglossal: { name: 'Hypoglossal nerve (CN XII)', sys: 'Nervous', desc: 'Motor nerve to the tongue muscles; loops forward below the mandible above the hyoid.', clin: 'With a lesion, the protruded tongue deviates toward the injured side.' },
+    phrenic: { name: 'Phrenic nerve', sys: 'Nervous', desc: 'Formed from C3–C5 roots. Descends on the front of anterior scalene into the chest to supply the diaphragm.', clin: 'Diaphragm irritation can be felt as referred pain at the shoulder tip.' },
+
+    eye: { name: 'Eyeball', sys: 'Special sense', desc: 'About 24 mm across, moved by six extraocular muscles supplied by CN III, IV and VI.', clin: 'A fixed, dilated pupil can signal oculomotor nerve compression from raised intracranial pressure.' },
+    pharynx: { name: 'Pharynx', sys: 'Digestive / respiratory', desc: 'Fibromuscular tube from the skull base to C6, shared by air and food: nasopharynx, oropharynx and laryngopharynx.', clin: 'A pharyngeal pouch (Zenker’s diverticulum) can form through a weak area in its back wall.' },
+    trachea: { name: 'Trachea', sys: 'Respiratory', desc: 'Airway from C6 to the carina, kept open by 16–20 C-shaped cartilage rings that are open at the back.', clin: 'A tracheostomy is usually placed through the 2nd–4th rings.' },
+    esophagus: { name: 'Oesophagus', sys: 'Digestive', desc: 'Muscular tube from the pharynx at C6 to the stomach. Lies behind the trachea and in front of the vertebral bodies.', clin: 'Narrowest at its start (cricopharyngeus) — a common place for swallowed objects to lodge.' },
+    thyroidgland: { name: 'Thyroid gland', sys: 'Endocrine', desc: 'Two lobes joined by an isthmus over tracheal rings 2–4. Produces T3, T4 and calcitonin.', clin: 'It moves up on swallowing because it is wrapped in pretracheal fascia — a key sign when examining a neck lump.' },
+    parotid: { name: 'Parotid gland', sys: 'Salivary', desc: 'Largest salivary gland, in front of and below the ear. The facial nerve divides into its branches inside it.', clin: 'Parotid surgery puts the facial nerve at risk.' },
+    submandibular: { name: 'Submandibular gland', sys: 'Salivary', desc: 'Salivary gland under the body of the mandible. Its duct opens beside the frenulum of the tongue.', clin: 'The most common site of salivary stones.' },
+
+    scm: { name: 'Sternocleidomastoid', sys: 'Muscular', desc: 'From the manubrium and clavicle to the mastoid process. Divides the neck into anterior and posterior triangles. One side turns the face to the opposite side.', clin: 'Shortening of this muscle in infants causes congenital torticollis (wry neck). Supplied by CN XI.' },
+    trapezius: { name: 'Trapezius', sys: 'Muscular', desc: 'Large superficial muscle from the occiput and spinous processes to the clavicle and scapula. Elevates, retracts and rotates the scapula.', clin: 'Tested with a resisted shoulder shrug to check the accessory nerve.' },
+    masseter: { name: 'Masseter', sys: 'Muscular', desc: 'Strong muscle of chewing from the zygomatic arch to the ramus of the mandible. Closes the jaw.', clin: 'Supplied by the mandibular branch of the trigeminal nerve (V3); felt by asking the patient to clench.' },
+    temporalis: { name: 'Temporalis', sys: 'Muscular', desc: 'Fan-shaped muscle filling the temporal fossa and inserting on the coronoid process. Closes and retracts the jaw.', clin: 'Temporal headaches can come from temporalis tension or from the superficial temporal artery running over it.' },
+    strap: { name: 'Infrahyoid (strap) muscles', sys: 'Muscular', desc: 'Thin muscles running from the sternum to the hyoid and larynx. They pull the hyoid and larynx down after swallowing.', clin: 'Supplied by the ansa cervicalis; retracted to reach the thyroid during surgery.' },
+    scalene: { name: 'Anterior scalene', sys: 'Muscular', desc: 'From cervical transverse processes to the first rib; raises rib 1. The phrenic nerve runs on its front surface.', clin: 'The subclavian artery and brachial plexus pass behind it — compression here causes thoracic outlet syndrome.' },
+
+    cca: { name: 'Common carotid artery', sys: 'Arterial', desc: 'Rises in the carotid sheath and divides at the upper border of the thyroid cartilage (C4) into internal and external carotids.', clin: 'The carotid pulse is felt beside the larynx; the bifurcation is a common site for atherosclerotic plaque.' },
+    ica: { name: 'Internal carotid artery', sys: 'Arterial', desc: 'Gives no branches in the neck. Enters the skull through the carotid canal to supply the brain and eye.', clin: 'Narrowing can cause transient ischaemic attacks and brief loss of vision in one eye.' },
+    eca: { name: 'External carotid artery', sys: 'Arterial', desc: 'Supplies the neck, face and scalp through eight branches, including the superior thyroid, lingual, facial and maxillary arteries.', clin: 'Can be tied off to control severe bleeding from the face or nose without endangering the brain.' },
+    facialart: { name: 'Facial artery', sys: 'Arterial', desc: 'Branch of the external carotid that hooks over the mandible at the front edge of masseter, then winds up beside the mouth and nose.', clin: 'Its pulse can be felt where it crosses the lower border of the mandible.' },
+    sta: { name: 'Superficial temporal artery', sys: 'Arterial', desc: 'End branch of the external carotid; its pulse is felt just in front of the ear.', clin: 'A tender, thickened artery in an older person suggests giant cell arteritis — urgent, because it can cause blindness.' },
+    vertebral: { name: 'Vertebral artery', sys: 'Arterial', desc: 'Arises from the subclavian artery, climbs through the transverse foramina of C6–C1, then enters the foramen magnum to form the basilar artery.', clin: 'Tearing (dissection) after neck trauma can cause a posterior-circulation stroke.' },
+    ijv: { name: 'Internal jugular vein', sys: 'Venous', desc: 'Drains the brain, face and neck. Runs in the carotid sheath lateral to the carotid artery, under sternocleidomastoid.', clin: 'Used for central venous access and for estimating jugular venous pressure.' },
+    ejv: { name: 'External jugular vein', sys: 'Venous', desc: 'Superficial vein crossing sternocleidomastoid, draining the scalp and side of the face.', clin: 'Becomes visible when venous pressure is raised; can be used for emergency IV access.' }
+  };
+
+  var LAYERS = [
+    { id: 'skin', label: 'Skin', color: '#55c6ff' },
+    { id: 'muscles', label: 'Muscles', color: '#c94b44' },
+    { id: 'vessels', label: 'Vessels', color: '#e2483c', color2: '#3a8de0' },
+    { id: 'nerves', label: 'Nervous system', color: '#ff9f2e' },
+    { id: 'organs', label: 'Organs & airway', color: '#4f9fc4' },
+    { id: 'bones', label: 'Bones & cartilage', color: '#d6c8ab' }
+  ];
+
+  var EXPLODE_FACTOR = { skin: 1.7, muscles: 1.2, vessels: 0.85, nerves: 0.6, organs: 0.5, bones: 0.28 };
+
+  function build(THREE) {
+    var V = function (x, y, z) { return new THREE.Vector3(x, y, z); };
+    var root = new THREE.Group();
+    root.name = 'OrbitHeadNeck';
+    var groups = {};
+    LAYERS.forEach(function (l) {
+      var g = new THREE.Group();
+      g.name = l.id;
+      groups[l.id] = g;
+      root.add(g);
+    });
+    var meshes = [];
+    var layerOpacity = {};
+    LAYERS.forEach(function (l) { layerOpacity[l.id] = 1; });
+
+    function std(color, o) {
+      o = o || {};
+      return new THREE.MeshStandardMaterial({
+        color: color, roughness: o.r != null ? o.r : 0.55, metalness: 0,
+        emissive: o.e || 0x000000, emissiveIntensity: o.ei || 1,
+        side: o.side || THREE.FrontSide
+      });
+    }
+    var MAT = {
+      bone: std(0xe9d8b4, { r: 0.55 }),
+      boneD: std(0xe9d8b4, { r: 0.55, side: THREE.DoubleSide }),
+      dark: std(0x2b1d17, { r: 0.9 }),
+      tooth: std(0xfbf8f0, { r: 0.25 }),
+      disc: std(0x8fc3d6, { r: 0.4 }),
+      cart: std(0xa7d2df, { r: 0.35, side: THREE.DoubleSide }),
+      muscle: std(0xc94b44, { r: 0.5, e: 0x3a0a06, ei: 0.4 }),
+      muscleD: std(0xc94b44, { r: 0.5, e: 0x3a0a06, ei: 0.4, side: THREE.DoubleSide }),
+      artery: std(0xe2483c, { r: 0.3, e: 0x7a1200, ei: 0.55 }),
+      vein: std(0x3a8de0, { r: 0.3, e: 0x0a4a9a, ei: 0.55 }),
+      nerve: std(0xffae3a, { r: 0.35, e: 0xff7a00, ei: 0.75 }),
+      cord: std(0xffc777, { r: 0.4, e: 0x8a4a00, ei: 0.5 }),
+      brain: std(0xeb8a80, { r: 0.45, e: 0x6a1c10, ei: 0.45 }),
+      cereb: std(0xdf7470, { r: 0.5, e: 0x5a1410, ei: 0.4 }),
+      eye: std(0xf7f4ee, { r: 0.2 }),
+      iris: std(0x3b74a8, { r: 0.3 }),
+      pupil: std(0x0b0b10, { r: 0.2 }),
+      gland: std(0x9d3d5d, { r: 0.5 }),
+      salivary: std(0xd9a15f, { r: 0.6 }),
+      airway: std(0xd9a39b, { r: 0.5 }),
+      esoph: std(0xcf7f72, { r: 0.55 })
+    };
+
+    function add(geo, mat, layer, key, setup, side) {
+      var m = new THREE.Mesh(geo, mat.clone());
+      if (setup) setup(m);
+      m.userData.key = key;
+      m.userData.layer = layer;
+      m.userData.side = side || 0;
+      groups[layer].add(m);
+      meshes.push(m);
+      return m;
+    }
+    function ell(rx, ry, rz, w, h) {
+      var g = new THREE.SphereGeometry(1, w || 40, h || 28);
+      g.scale(rx, ry, rz);
+      return g;
+    }
+    function curve(pts) {
+      return new THREE.CatmullRomCurve3(pts.map(function (p) { return V(p[0], p[1], p[2]); }), false, 'catmullrom', 0.5);
+    }
+    function taper(pts, r, profile, segs, radial) {
+      segs = segs || 64; radial = radial || 14;
+      var c = curve(pts);
+      var g = new THREE.TubeGeometry(c, segs, r, radial, false);
+      if (profile) {
+        var pos = g.attributes.position, P = V(0, 0, 0), v = V(0, 0, 0);
+        for (var i = 0; i <= segs; i++) {
+          c.getPointAt(i / segs, P);
+          var s = profile(i / segs);
+          for (var j = 0; j <= radial; j++) {
+            var idx = i * (radial + 1) + j;
+            v.fromBufferAttribute(pos, idx).sub(P).multiplyScalar(s).add(P);
+            pos.setXYZ(idx, v.x, v.y, v.z);
+          }
+        }
+      }
+      return g;
+    }
+    // Tube with rounded end caps (for vessels and nerves).
+    function cable(pts, r, mat, layer, key, side) {
+      add(taper(pts, r, null, 72, 12), mat, layer, key, null, side);
+      [pts[0], pts[pts.length - 1]].forEach(function (p) {
+        add(new THREE.SphereGeometry(r, 12, 8), mat, layer, key, function (m) { m.position.set(p[0], p[1], p[2]); }, side);
+      });
+    }
+    // Torus arc centred on +Z, lying in the horizontal plane.
+    function arcTorus(R, r, L) {
+      var g = new THREE.TorusGeometry(R, r, 10, 40, L);
+      g.rotateX(Math.PI / 2);
+      g.rotateY(L / 2 - Math.PI / 2);
+      return g;
+    }
+    function mir(p, s) { return [p[0] * s, p[1], p[2]]; }
+    function mirAll(pts, s) { return pts.map(function (p) { return mir(p, s); }); }
+    var SIDES = [-1, 1];
+
+    /* ---------------- BONES ---------------- */
+    add(new THREE.SphereGeometry(1, 72, 48, 0, Math.PI * 2, 0, Math.PI * 0.7).scale(0.85, 0.95, 1.05),
+      MAT.boneD, 'bones', 'cranium', function (m) { m.position.set(0, 2.75, -0.15); });
+    add(ell(0.69, 0.13, 0.85), MAT.bone, 'bones', 'skullbase', function (m) { m.position.set(0, 2.2, -0.15); });
+    add(ell(0.5, 0.36, 0.42), MAT.bone, 'bones', 'maxilla', function (m) { m.position.set(0, 2.24, 0.42); });
+    add(ell(0.085, 0.14, 0.06), MAT.dark, 'bones', 'maxilla', function (m) { m.position.set(0, 2.33, 0.85); });
+    add(ell(0.05, 0.12, 0.05), MAT.bone, 'bones', 'maxilla', function (m) { m.position.set(0, 2.5, 0.86); m.rotation.x = -0.3; });
+
+    SIDES.forEach(function (s) {
+      add(new THREE.TorusGeometry(0.17, 0.035, 10, 36), MAT.bone, 'bones', 'orbit', function (m) { m.position.set(0.3 * s, 2.56, 0.8); m.scale.set(1, 0.9, 1); }, s);
+      add(ell(0.16, 0.14, 0.06), MAT.dark, 'bones', 'orbit', function (m) { m.position.set(0.3 * s, 2.56, 0.76); }, s);
+      add(ell(0.15, 0.12, 0.1), MAT.bone, 'bones', 'zygomatic', function (m) { m.position.set(0.5 * s, 2.36, 0.62); }, s);
+      add(taper(mirAll([[0.55, 2.34, 0.6], [0.74, 2.3, 0.35], [0.81, 2.28, 0.05], [0.74, 2.27, -0.18]], s), 0.045, null, 40, 10),
+        MAT.bone, 'bones', 'zygomatic', null, s);
+      add(new THREE.ConeGeometry(0.075, 0.22, 16), MAT.bone, 'bones', 'mastoid', function (m) { m.position.set(0.62 * s, 2.06, -0.38); m.rotation.x = Math.PI; }, s);
+      add(taper(mirAll([[0.1, 0.02, 0.42], [0.45, 0.06, 0.38], [0.8, 0.12, 0.1], [1.15, 0.18, -0.15]], s), 0.055, null, 40, 12),
+        MAT.bone, 'bones', 'clavicle', null, s);
+    });
+
+    // Mandible: one continuous curve from left condyle to right condyle.
+    (function () {
+      var half = [[0.62, 2.22, -0.2], [0.63, 1.97, -0.14], [0.6, 1.77, -0.04], [0.48, 1.72, 0.4], [0.25, 1.7, 0.75]];
+      var pts = half.map(function (p) { return [-p[0], p[1], p[2]]; });
+      pts.push([0, 1.68, 0.88]);
+      for (var i = half.length - 1; i >= 0; i--) pts.push(half[i]);
+      add(taper(pts, 0.085, null, 180, 14), MAT.bone, 'bones', 'mandible');
+      add(ell(0.11, 0.075, 0.06), MAT.bone, 'bones', 'mandible', function (m) { m.position.set(0, 1.65, 0.88); });
+      SIDES.forEach(function (s) {
+        add(ell(0.07, 0.05, 0.08), MAT.bone, 'bones', 'mandible', function (m) { m.position.set(0.62 * s, 2.24, -0.2); }, s);
+        add(new THREE.ConeGeometry(0.05, 0.2, 12), MAT.bone, 'bones', 'mandible', function (m) { m.position.set(0.56 * s, 1.98, 0.2); }, s);
+      });
+    })();
+
+    // Teeth
+    (function () {
+      [[2.03, 0.42, 0.45], [1.9, 0.4, 0.43]].forEach(function (arch) {
+        var y = arch[0], R = arch[1], cz = arch[2];
+        for (var i = 0; i < 14; i++) {
+          var a = -1.3 + i * (2.6 / 13);
+          var molar = Math.abs(a) > 0.75;
+          add(new THREE.BoxGeometry(molar ? 0.09 : 0.065, 0.09, molar ? 0.08 : 0.05), MAT.tooth, 'bones', 'teeth', function (m) {
+            m.position.set(R * Math.sin(a), y, cz + R * Math.cos(a));
+            m.rotation.y = a;
+          });
+        }
+      });
+    })();
+
+    // Cervical spine
+    var levels = [['atlas', 1.98], ['axis', 1.78], ['c3', 1.56], ['c4', 1.36], ['c5', 1.16], ['c6', 0.96], ['c7', 0.76]];
+    levels.forEach(function (lv, i) {
+      var key = lv[0], y = lv[1];
+      if (key === 'atlas') {
+        add(new THREE.TorusGeometry(0.2, 0.042, 10, 36), MAT.bone, 'bones', key, function (m) { m.position.set(0, y, -0.5); m.rotation.x = Math.PI / 2; });
+        add(new THREE.BoxGeometry(0.8, 0.06, 0.11), MAT.bone, 'bones', key, function (m) { m.position.set(0, y, -0.48); });
+        add(ell(0.05, 0.05, 0.05), MAT.bone, 'bones', key, function (m) { m.position.set(0, y, -0.73); });
+        return;
+      }
+      var h = key === 'axis' ? 0.2 : 0.13;
+      add(new THREE.CylinderGeometry(0.16, 0.17, h, 28), MAT.bone, 'bones', key, function (m) { m.position.set(0, y, -0.3); });
+      if (key === 'axis') {
+        add(new THREE.CylinderGeometry(0.05, 0.065, 0.22, 18), MAT.bone, 'bones', key, function (m) { m.position.set(0, y + 0.19, -0.33); });
+      }
+      add(new THREE.TorusGeometry(0.12, 0.035, 10, 30), MAT.bone, 'bones', key, function (m) { m.position.set(0, y, -0.58); m.rotation.x = Math.PI / 2; });
+      var len = key === 'c7' ? 0.42 : 0.3;
+      add(new THREE.BoxGeometry(0.06, 0.07, len), MAT.bone, 'bones', key, function (m) { m.position.set(0, y - 0.04, -0.68 - len / 2); m.rotation.x = -0.25; });
+      add(new THREE.BoxGeometry(0.62, 0.06, 0.09), MAT.bone, 'bones', key, function (m) { m.position.set(0, y, -0.45); });
+      if (i < levels.length - 1) {
+        var ny = levels[i + 1][1];
+        add(new THREE.CylinderGeometry(0.155, 0.155, 0.06, 28), MAT.disc, 'bones', 'disc', function (m) { m.position.set(0, (y + ny) / 2 - (key === 'axis' ? 0.03 : 0), -0.3); });
+      }
+    });
+
+    add(arcTorus(0.22, 0.03, Math.PI * 1.2), MAT.bone, 'bones', 'hyoid', function (m) { m.position.set(0, 1.58, 0.2); });
+    add(ell(0.045, 0.035, 0.04), MAT.bone, 'bones', 'hyoid', function (m) { m.position.set(0, 1.58, 0.42); });
+    add(ell(0.27, 0.25, 0.07), MAT.bone, 'bones', 'manubrium', function (m) { m.position.set(0, -0.22, 0.38); });
+
+    // Laryngeal cartilages
+    add(new THREE.CylinderGeometry(0.2, 0.17, 0.26, 36, 1, true, -1.1, 2.2), MAT.cart, 'bones', 'thyroidcart', function (m) { m.position.set(0, 1.32, 0.17); });
+    add(new THREE.TorusGeometry(0.14, 0.035, 10, 32), MAT.cart, 'bones', 'cricoid', function (m) { m.position.set(0, 1.1, 0.2); m.rotation.x = Math.PI / 2; });
+
+    /* ---------------- ORGANS & AIRWAY ---------------- */
+    for (var ty = 1.0; ty > -0.2; ty -= 0.075) {
+      (function (yy) {
+        add(arcTorus(0.12, 0.022, Math.PI * 1.65), MAT.cart, 'organs', 'trachea', function (m) { m.position.set(0, yy, 0.2); });
+      })(ty);
+    }
+    add(new THREE.CylinderGeometry(0.105, 0.105, 1.25, 28, 1, true), MAT.airway, 'organs', 'trachea', function (m) { m.position.set(0, 0.42, 0.2); });
+    add(new THREE.CylinderGeometry(0.08, 0.08, 1.35, 24), MAT.esoph, 'organs', 'esophagus', function (m) { m.position.set(0, 0.45, -0.03); });
+    add(taper([[0, 1.12, -0.03], [0, 1.5, -0.03], [0, 2.0, -0.06]], 0.09, function (t) { return 1 + 0.35 * t; }, 30, 16),
+      MAT.airway, 'organs', 'pharynx');
+
+    SIDES.forEach(function (s) {
+      add(ell(0.08, 0.18, 0.09), MAT.gland, 'organs', 'thyroidgland', function (m) { m.position.set(0.18 * s, 0.84, 0.24); m.rotation.z = -0.15 * s; }, s);
+      add(new THREE.SphereGeometry(0.12, 32, 24), MAT.eye, 'organs', 'eye', function (m) { m.position.set(0.3 * s, 2.56, 0.74); }, s);
+      add(new THREE.SphereGeometry(0.122, 24, 12, 0, Math.PI * 2, 0, 0.45).rotateX(Math.PI / 2), MAT.iris, 'organs', 'eye', function (m) { m.position.set(0.3 * s, 2.56, 0.742); }, s);
+      add(new THREE.SphereGeometry(0.124, 18, 8, 0, Math.PI * 2, 0, 0.2).rotateX(Math.PI / 2), MAT.pupil, 'organs', 'eye', function (m) { m.position.set(0.3 * s, 2.56, 0.742); }, s);
+      add(ell(0.1, 0.2, 0.14), MAT.salivary, 'organs', 'parotid', function (m) { m.position.set(0.72 * s, 2.05, -0.05); }, s);
+      add(ell(0.1, 0.07, 0.13), MAT.salivary, 'organs', 'submandibular', function (m) { m.position.set(0.42 * s, 1.6, 0.32); }, s);
+    });
+    add(ell(0.12, 0.05, 0.05), MAT.gland, 'organs', 'thyroidgland', function (m) { m.position.set(0, 0.74, 0.32); });
+
+    /* ---------------- NERVOUS SYSTEM ---------------- */
+    (function () {
+      var g = new THREE.SphereGeometry(1, 160, 110);
+      var p = g.attributes.position, v = V(0, 0, 0);
+      for (var i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i);
+        var x = v.x, y = v.y, z = v.z;
+        var d = 0.03 * Math.sin(13 * x + 3 * Math.sin(9 * y)) * Math.sin(12 * y + 2.5 * z) * Math.sin(14 * z + 4 * x)
+              + 0.012 * Math.sin(31 * y + 7 * x) * Math.sin(29 * z);
+        if (y > -0.1) d -= 0.09 * Math.exp(-(x * x) / 0.0016);
+        v.multiplyScalar(1 + d);
+        v.x *= 0.74; v.z *= 0.92; v.y *= (v.y > 0 ? 0.72 : 0.52);
+        p.setXYZ(i, v.x, v.y, v.z);
+      }
+      g.computeVertexNormals();
+      add(g, MAT.brain, 'nerves', 'brain', function (m) { m.position.set(0, 2.88, -0.12); });
+
+      var cg = new THREE.SphereGeometry(1, 80, 60), cp = cg.attributes.position;
+      for (var k = 0; k < cp.count; k++) {
+        v.fromBufferAttribute(cp, k);
+        v.multiplyScalar(1 + 0.025 * Math.sin(v.y * 55));
+        v.x *= 0.42; v.y *= 0.22; v.z *= 0.3;
+        cp.setXYZ(k, v.x, v.y, v.z);
+      }
+      cg.computeVertexNormals();
+      add(cg, MAT.cereb, 'nerves', 'cerebellum', function (m) { m.position.set(0, 2.42, -0.7); });
+    })();
+    add(taper([[0, 2.55, -0.32], [0, 2.2, -0.48], [0, 1.9, -0.57], [0, 1.0, -0.58], [0, -0.4, -0.58]], 0.07,
+      function (t) { return t < 0.15 ? 1.5 - t * 3.3 : 1; }, 60, 14), MAT.cord, 'nerves', 'spinalcord');
+
+    SIDES.forEach(function (s) {
+      cable(mirAll([[0.37, 2.05, -0.25], [0.37, 1.4, 0.02], [0.36, 0.6, 0.06], [0.35, -0.15, 0.06]], s), 0.018, MAT.nerve, 'nerves', 'vagus', s);
+      cable(mirAll([[0.45, 2.05, -0.3], [0.55, 1.6, -0.3], [0.68, 1.1, -0.42], [0.85, 0.55, -0.6]], s), 0.014, MAT.nerve, 'nerves', 'accessory', s);
+      cable(mirAll([[0.36, 2.05, -0.2], [0.38, 1.75, -0.02], [0.36, 1.64, 0.2], [0.2, 1.64, 0.42]], s), 0.014, MAT.nerve, 'nerves', 'hypoglossal', s);
+      cable(mirAll([[0.36, 1.15, -0.33], [0.41, 0.6, -0.18], [0.46, -0.1, -0.03]], s), 0.013, MAT.nerve, 'nerves', 'phrenic', s);
+    });
+
+    /* ---------------- VESSELS ---------------- */
+    SIDES.forEach(function (s) {
+      cable(mirAll([[0.28, -0.2, 0.12], [0.3, 0.6, 0.12], [0.31, 1.32, 0.12]], s), 0.045, MAT.artery, 'vessels', 'cca', s);
+      cable(mirAll([[0.31, 1.32, 0.12], [0.33, 1.6, 0.0], [0.3, 1.95, -0.12], [0.22, 2.2, -0.1]], s), 0.038, MAT.artery, 'vessels', 'ica', s);
+      cable(mirAll([[0.31, 1.32, 0.12], [0.36, 1.55, 0.18], [0.5, 1.9, 0.0], [0.64, 2.25, -0.02]], s), 0.032, MAT.artery, 'vessels', 'eca', s);
+      cable(mirAll([[0.64, 2.25, -0.02], [0.87, 2.5, -0.02], [0.95, 2.9, 0.05], [0.86, 3.25, 0.15]], s), 0.022, MAT.artery, 'vessels', 'sta', s);
+      cable(mirAll([[0.35, 1.45, 0.2], [0.44, 1.6, 0.32], [0.58, 1.73, 0.44], [0.52, 2.0, 0.74], [0.4, 2.25, 0.88], [0.18, 2.45, 0.92]], s), 0.022, MAT.artery, 'vessels', 'facialart', s);
+      cable(mirAll([[0.28, -0.1, -0.25], [0.27, 0.7, -0.43], [0.27, 1.8, -0.45], [0.32, 1.98, -0.5], [0.12, 2.15, -0.45]], s), 0.03, MAT.artery, 'vessels', 'vertebral', s);
+      cable(mirAll([[0.42, -0.2, 0.1], [0.42, 0.6, 0.1], [0.43, 1.3, 0.05], [0.44, 1.8, -0.15], [0.42, 2.1, -0.3]], s), 0.06, MAT.vein, 'vessels', 'ijv', s);
+      cable(mirAll([[0.7, 2.0, -0.05], [0.7, 1.4, -0.1], [0.56, 0.8, 0.0], [0.47, 0.05, 0.08]], s), 0.03, MAT.vein, 'vessels', 'ejv', s);
+    });
+
+    /* ---------------- MUSCLES ---------------- */
+    SIDES.forEach(function (s) {
+      add(taper(mirAll([[0.62, 2.08, -0.36], [0.55, 1.6, -0.15], [0.38, 0.9, 0.15], [0.14, 0.15, 0.42], [0.1, -0.02, 0.44]], s), 0.085,
+        function (t) { return 0.45 + 0.75 * Math.pow(Math.sin(Math.PI * Math.min(t * 1.1, 1)), 0.8); }, 70, 16), MAT.muscle, 'muscles', 'scm', null, s);
+      add(taper(mirAll([[0.47, 1.0, 0.1], [0.42, 0.5, 0.2], [0.36, 0.06, 0.3]], s), 0.05,
+        function (t) { return 0.6 + 0.5 * Math.sin(Math.PI * t); }, 30, 12), MAT.muscle, 'muscles', 'scm', null, s);
+      add(taper(mirAll([[0.12, 2.15, -0.93], [0.25, 1.4, -0.68], [0.55, 0.6, -0.55], [1.1, 0.2, -0.25]], s), 0.12,
+        function (t) { return 0.55 + 0.6 * Math.sin(Math.PI * t); }, 60, 16), MAT.muscle, 'muscles', 'trapezius', null, s);
+      add(ell(0.07, 0.26, 0.16), MAT.muscle, 'muscles', 'masseter', function (m) { m.position.set(0.67 * s, 1.98, 0.18); m.rotation.x = 0.25; }, s);
+      var phi0 = s > 0 ? Math.PI - 0.35 : -0.75;
+      add(new THREE.SphereGeometry(1, 40, 24, phi0, 1.1, Math.PI * 0.34, Math.PI * 0.22).scale(0.85 * 1.06, 0.95 * 1.03, 1.05 * 1.03),
+        MAT.muscleD, 'muscles', 'temporalis', function (m) { m.position.set(0, 2.75, -0.15); }, s);
+      add(taper(mirAll([[0.07, 1.55, 0.43], [0.09, 1.1, 0.41], [0.1, 0.6, 0.43], [0.08, -0.02, 0.46]], s), 0.03, null, 40, 10),
+        MAT.muscle, 'muscles', 'strap', null, s);
+      add(taper(mirAll([[0.33, 1.25, -0.42], [0.38, 0.7, -0.25], [0.45, -0.05, -0.05]], s), 0.05,
+        function (t) { return 0.7 + 0.4 * Math.sin(Math.PI * t); }, 40, 12), MAT.muscle, 'muscles', 'scalene', null, s);
+    });
+
+    /* ---------------- SKIN (hologram shell) ---------------- */
+    (function () {
+      var prof = [[0.76, -0.45], [0.68, 0.0], [0.6, 0.5], [0.56, 1.0], [0.58, 1.4], [0.7, 1.75], [0.84, 2.1], [0.93, 2.5],
+        [0.96, 2.85], [0.92, 3.2], [0.76, 3.52], [0.45, 3.79], [0.02, 3.89]];
+      var spline = new THREE.SplineCurve(prof.map(function (p) { return new THREE.Vector2(p[0], p[1]); }));
+      var g = new THREE.LatheGeometry(spline.getPoints(90), 96);
+      var p = g.attributes.position;
+      for (var i = 0; i < p.count; i++) {
+        var x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        var r = Math.hypot(x, z), nz = r > 1e-5 ? z / r : 0, f = Math.max(0, nz);
+        var t = Math.min(1, Math.max(0, (y - 1.5) / 0.4));
+        t = t * t * (3 - 2 * t);
+        var zs = 1.3 + (1.12 - 1.3) * t, zo = -0.25 + (0.1) * t;
+        z = z * zs + zo;
+        z += 0.5 * f * f * Math.exp(-Math.pow((y - 1.78) / 0.28, 2));
+        if (nz > 0) z += 0.2 * Math.exp(-(x * x / 0.012 + (y - 2.32) * (y - 2.32) / 0.025));
+        z += 0.05 * f * f * f * Math.exp(-Math.pow((y - 2.72) / 0.12, 2));
+        p.setZ(i, z);
+      }
+      g.computeVertexNormals();
+      var mat = new THREE.ShaderMaterial({
+        uniforms: { uColor: { value: new THREE.Color(0x55c6ff) }, uTint: { value: new THREE.Color(0xa8e0ff) }, uOpacity: { value: 1 }, uHi: { value: 0 } },
+        vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY;\n' +
+          'void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); vY = position.y;\n' +
+          'gl_Position = projectionMatrix * mv; }',
+        fragmentShader: 'uniform vec3 uColor; uniform vec3 uTint; uniform float uOpacity; uniform float uHi; varying vec3 vN; varying vec3 vV; varying float vY;\n' +
+          'void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2);\n' +
+          'float scan = 0.5 + 0.5*sin(vY*60.0);\n' +
+          'vec3 c = mix(uTint, uColor, f);\n' +
+          'float a = (0.06 + 0.95*f + 0.06*scan*f + 0.15*uHi) * uOpacity;\n' +
+          'gl_FragColor = vec4(c * (1.0 + 0.6*f) + uHi*0.2, min(a, 1.0)); }',
+        transparent: true, depthWrite: false, side: THREE.DoubleSide
+      });
+      add(g, mat, 'skin', 'skin', function (m) { m.renderOrder = 10; });
+    })();
+
+    /* ---------------- bookkeeping ---------------- */
+    var pivot = V(0, 1.9, -0.2);
+    var box = new THREE.Box3();
+    meshes.forEach(function (m) {
+      m.updateMatrix();
+      m.geometry.computeBoundingBox();
+      var c = m.geometry.boundingBox.getCenter(V(0, 0, 0)).applyMatrix4(m.matrix);
+      m.userData.center = c;
+      m.userData.base = m.position.clone();
+      var d = c.clone().sub(pivot);
+      d.y *= 0.55;
+      if (d.lengthSq() < 1e-4) d.set(0, 0, 1);
+      m.userData.dir = d.normalize().multiplyScalar(EXPLODE_FACTOR[m.userData.layer] || 0.5);
+      var mt = m.material;
+      if (mt.emissive) { m.userData.emissive0 = mt.emissive.getHex(); m.userData.emissiveI0 = mt.emissiveIntensity; }
+      m.userData.opacity0 = 1;
+    });
+
+    var byKey = {};
+    meshes.forEach(function (m) { (byKey[m.userData.key] = byKey[m.userData.key] || []).push(m); });
+    var keys = Object.keys(byKey);
+
+    function applyOpacity(m) {
+      var o = layerOpacity[m.userData.layer] * (m.userData.opacity0 != null ? m.userData.opacity0 : 1);
+      var mt = m.material;
+      if (mt.uniforms && mt.uniforms.uOpacity) { mt.uniforms.uOpacity.value = o; return; }
+      mt.opacity = o;
+      mt.transparent = o < 0.999;
+      mt.depthWrite = o > 0.6;
+      mt.needsUpdate = true;
+    }
+
+    var api = {
+      root: root,
+      groups: groups,
+      meshes: meshes,
+      keys: keys,
+      INFO: INFO,
+      LAYERS: LAYERS,
+      byKey: function (k) { return byKey[k] || []; },
+      layerOf: function (k) { return byKey[k] ? byKey[k][0].userData.layer : null; },
+      info: function (k) { return INFO[k] || { name: k, sys: '', desc: '', clin: '' }; },
+      setLayerVisible: function (id, on) { groups[id].visible = !!on; },
+      isLayerVisible: function (id) { return groups[id].visible; },
+      setLayerOpacity: function (id, v) { layerOpacity[id] = v; meshes.forEach(function (m) { if (m.userData.layer === id) applyOpacity(m); }); },
+      getLayerOpacity: function (id) { return layerOpacity[id]; },
+      setMeshOpacity: function (m, v) { m.userData.opacity0 = v; applyOpacity(m); },
+      setExplode: function (v) {
+        meshes.forEach(function (m) { m.position.copy(m.userData.base).addScaledVector(m.userData.dir, v); });
+      },
+      centerOf: function (k, target) {
+        target = target || V(0, 0, 0);
+        var list = byKey[k] || [];
+        box.makeEmpty();
+        root.updateMatrixWorld(true);
+        list.forEach(function (m) { box.expandByObject(m); });
+        return box.isEmpty() ? target.set(0, 0, 0) : box.getCenter(target);
+      },
+      highlight: function (k, color, intensity) {
+        meshes.forEach(function (m) {
+          var mt = m.material, on = k && m.userData.key === k;
+          if (mt.uniforms && mt.uniforms.uHi) { mt.uniforms.uHi.value = on ? 1 : 0; return; }
+          if (!mt.emissive) return;
+          if (on) { mt.emissive.setHex(color); mt.emissiveIntensity = intensity; }
+          else { mt.emissive.setHex(m.userData.emissive0); mt.emissiveIntensity = m.userData.emissiveI0; }
+        });
+      }
+    };
+    return api;
+  }
+
+  global.OrbitHeadNeck = { build: build, INFO: INFO, LAYERS: LAYERS };
+})(window);
+
+  </script>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { ARButton } from 'three/addons/webxr/ARButton.js';
+    import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
+
+    const $ = id => document.getElementById(id);
+    const canvas = $('stage');
+
+    /* ---------- renderer / scene ---------- */
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.xr.enabled = true;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+    scene.add(new THREE.HemisphereLight(0xfff4e2, 0x8a7a66, 0.55));
+    const keyL = new THREE.DirectionalLight(0xffffff, 1.5); keyL.position.set(3, 5, 4); scene.add(keyL);
+    const rimL = new THREE.DirectionalLight(0x7fb8ff, 1.2); rimL.position.set(-4, 2, -3); scene.add(rimL);
+
+    const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.01, 100);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 1.6;
+    controls.maxDistance = 16;
+    controls.autoRotateSpeed = 1.2;
+
+    const holder = new THREE.Group(); scene.add(holder);
+    const H = window.OrbitHeadNeck.build(THREE);
+    const model = H.root;
+    const DESK_Y = -1.75;
+    model.position.y = DESK_Y;
+    holder.add(model);
+
+    const base = new THREE.Group(); holder.add(base);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x4f97ee, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false });
+    const ring1 = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.2, 96).rotateX(-Math.PI / 2), ringMat);
+    const ring2 = new THREE.Mesh(new THREE.RingGeometry(1.42, 1.44, 96).rotateX(-Math.PI / 2), ringMat.clone());
+    ring2.material.opacity = 0.25;
+    base.add(ring1, ring2); base.position.y = DESK_Y - 0.5;
+
+    const VIEW_DIST = innerWidth < 700 ? 12.5 : 9.6;
+    const VIEWS = {
+      front: [0, 0.3, 1], side: [1, 0.25, 0], back: [0, 0.3, -1], top: [0, 1, 0.15], home: [0.45, 0.22, 1]
+    };
+    function viewPos(name) { return new THREE.Vector3(...VIEWS[name]).normalize().multiplyScalar(VIEW_DIST); }
+    camera.position.copy(viewPos('home'));
+    controls.target.set(0, 0, 0);
+
+    /* ---------- state ---------- */
+    let selected = null, hovered = null, isolated = null, explodeT = 0, explodeCur = 0, tween = null;
+    let camOn = false, gyroActive = false;
+    const gyroQ = new THREE.Quaternion();
+    const layerState = {};
+    H.LAYERS.forEach(l => layerState[l.id] = { on: true, op: 1 });
+    layerState.skin.op = 0.85;
+    H.setLayerOpacity('skin', 0.85);
+
+    /* ---------- layers UI ---------- */
+    const layerList = $('layerList');
+    function paintRange(r) { r.style.setProperty('--p', (r.value * 100) + '%'); }
+    H.LAYERS.forEach(l => {
+      const row = document.createElement('div');
+      row.className = 'layer'; row.dataset.layer = l.id;
+      const dot = l.color2 ? `background:linear-gradient(135deg, ${l.color} 50%, ${l.color2} 50%)` : `background:${l.color}`;
+      row.innerHTML = `<label for="lay-${l.id}"><span class="dot" style="${dot}"></span>${l.label}</label>
+        <span class="switch"><input type="checkbox" id="lay-${l.id}" checked /><span></span></span>
+        <input type="range" min="0" max="1" step="0.01" value="${layerState[l.id].op}" aria-label="${l.label} opacity" />`;
+      const cb = row.querySelector('input[type=checkbox]'), rg = row.querySelector('input[type=range]');
+      paintRange(rg);
+      cb.addEventListener('change', () => setLayer(l.id, cb.checked));
+      rg.addEventListener('input', () => { paintRange(rg); layerState[l.id].op = +rg.value; H.setLayerOpacity(l.id, +rg.value); });
+      layerList.appendChild(row);
+    });
+    function setLayer(id, on) {
+      layerState[id].on = on;
+      H.setLayerVisible(id, on);
+      const row = layerList.querySelector(`[data-layer="${id}"]`);
+      row.classList.toggle('off', !on);
+      row.querySelector('input[type=checkbox]').checked = on;
+      if (!on && selected && H.layerOf(selected) === id) select(null);
+    }
+    const ex = $('explode');
+    paintRange(ex);
+    ex.addEventListener('input', () => { paintRange(ex); explodeT = +ex.value; });
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => flyTo(viewPos(b.dataset.view), new THREE.Vector3())));
+    $('autoRotate').addEventListener('change', e => controls.autoRotate = e.target.checked);
+    $('resetBtn').addEventListener('click', () => { if (gyroActive) placeInFront(); flyTo(viewPos('home'), new THREE.Vector3()); ex.value = 0; paintRange(ex); explodeT = 0; });
+    $('showAllBtn').addEventListener('click', () => { H.LAYERS.forEach(l => setLayer(l.id, true)); setIsolate(null); });
+
+    // Tabs
+    const tabs = [[$('tabLayers'), $('paneLayers')], [$('tabList'), $('paneList')]];
+    tabs.forEach(([t, p]) => t.addEventListener('click', () => {
+      tabs.forEach(([t2, p2]) => { t2.setAttribute('aria-selected', t2 === t); p2.hidden = p2 !== p; });
+    }));
+
+    /* ---------- structure list ---------- */
+    const structList = $('structList');
+    const keysByLayer = {};
+    H.keys.forEach(k => (keysByLayer[H.layerOf(k)] = keysByLayer[H.layerOf(k)] || []).push(k));
+    function renderList(filter = '') {
+      const f = filter.trim().toLowerCase();
+      structList.innerHTML = '';
+      let count = 0;
+      H.LAYERS.forEach(l => {
+        const ks = (keysByLayer[l.id] || []).filter(k => !f || H.info(k).name.toLowerCase().includes(f) || H.info(k).sys.toLowerCase().includes(f))
+          .sort((a, b) => H.info(a).name.localeCompare(H.info(b).name));
+        if (!ks.length) return;
+        const h = document.createElement('h4');
+        h.innerHTML = `<span class="dot" style="background:${l.color}"></span>${l.label}`;
+        structList.appendChild(h);
+        ks.forEach(k => {
+          const b = document.createElement('button');
+          b.textContent = H.info(k).name; b.dataset.key = k;
+          if (k === selected) b.classList.add('sel');
+          b.addEventListener('click', () => { if (!layerState[H.layerOf(k)].on) setLayer(H.layerOf(k), true); select(k, true); });
+          structList.appendChild(b); count++;
+        });
+      });
+      if (!count) structList.innerHTML = '<div class="empty">No structures match that search.</div>';
+    }
+    renderList();
+    $('structSearch').addEventListener('input', e => renderList(e.target.value));
+
+    /* ---------- selection ---------- */
+    const layerById = Object.fromEntries(H.LAYERS.map(l => [l.id, l]));
+    function paintHighlights() {
+      H.meshes.forEach(m => {
+        const mt = m.material, k = m.userData.key;
+        if (mt.uniforms) { mt.uniforms.uHi.value = (k === selected || k === hovered) ? 1 : 0; return; }
+        if (k === selected) { mt.emissive.setHex(0x2c6be0); mt.emissiveIntensity = 0.55; }
+        else if (k === hovered) { mt.emissive.setHex(0xee7418); mt.emissiveIntensity = 0.35; }
+        else { mt.emissive.setHex(m.userData.emissive0); mt.emissiveIntensity = m.userData.emissiveI0; }
+      });
+    }
+    function select(k, focus) {
+      selected = k;
+      paintHighlights();
+      structList.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.key === k));
+      if (!k) { $('infoCard').hidden = true; $('infoEmpty').hidden = false; return; }
+      const inf = H.info(k), l = layerById[H.layerOf(k)];
+      $('infoEmpty').hidden = true; $('infoCard').hidden = false;
+      $('infoLayer').querySelector('.dot').style.background = l.color;
+      $('infoLayer').lastElementChild.textContent = l.label;
+      $('infoName').textContent = inf.name;
+      $('infoSys').textContent = inf.sys;
+      $('infoDesc').textContent = inf.desc;
+      $('infoClin').textContent = inf.clin;
+      $('isolateBtn').textContent = isolated === k ? 'Show everything' : 'Isolate';
+      if (innerWidth <= 960 && !quiz.active) openPanel('right');
+      if (focus) focusOn(k);
+    }
+    $('closeInfo').addEventListener('click', () => { select(null); closePanels(); });
+    $('focusBtn').addEventListener('click', () => selected && focusOn(selected));
+    $('isolateBtn').addEventListener('click', () => { setIsolate(isolated === selected ? null : selected); $('isolateBtn').textContent = isolated ? 'Show everything' : 'Isolate'; });
+    function setIsolate(k) {
+      isolated = k;
+      H.meshes.forEach(m => m.visible = !k || m.userData.key === k);
+      if (k) { const lid = H.layerOf(k); if (!layerState[lid].on) setLayer(lid, true); }
+      $('isolateBtn').textContent = isolated ? 'Show everything' : 'Isolate';
+    }
+    function focusOn(k) {
+      const c = H.centerOf(k);
+      const dir = camera.position.clone().sub(controls.target).normalize();
+      flyTo(c.clone().addScaledVector(dir, innerWidth < 700 ? 6.5 : 3.4), c);
+    }
+    function flyTo(pos, target, dur = 900) {
+      if (gyroActive) return;   // in camera mode the phone itself is the camera
+      tween = { p0: camera.position.clone(), p1: pos, t0: controls.target.clone(), t1: target, s: performance.now(), dur };
+    }
+
+    /* ---------- picking ---------- */
+    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tip = $('tip');
+    function pick(cx, cy) {
+      const r = canvas.getBoundingClientRect();
+      ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const list = H.meshes.filter(m => m.visible && m.userData.key !== 'skin' && layerState[m.userData.layer].on && layerState[m.userData.layer].op > 0.15);
+      const hit = ray.intersectObjects(list, false)[0];
+      return hit ? hit.object.userData.key : null;
+    }
+    let down = null, moveQueued = null;
+    canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+    canvas.addEventListener('pointerup', e => {
+      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }
+      down = null;
+      const k = pick(e.clientX, e.clientY);
+      if (quiz.active) { if (k) quiz.answer(k); return; }
+      select(k);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      moveQueued = { x: e.clientX, y: e.clientY };
+    });
+    canvas.addEventListener('pointerleave', () => { moveQueued = null; hovered = null; paintHighlights(); tip.style.opacity = 0; });
+    function processHover() {
+      if (!moveQueued) return;
+      const { x, y } = moveQueued; moveQueued = null;
+      const k = pick(x, y);
+      if (k !== hovered) { hovered = k; paintHighlights(); }
+      canvas.style.cursor = k ? 'pointer' : 'grab';
+      if (k && !quiz.active) {
+        tip.innerHTML = H.info(k).name + '<small>' + layerById[H.layerOf(k)].label + '</small>';
+        tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.style.opacity = 1;
+      } else tip.style.opacity = 0;
+    }
+
+    /* ---------- quiz ---------- */
+    const toastEl = $('toast');
+    let toastTimer;
+    function toast(msg, ms = 1800) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms); }
+    const quiz = {
+      active: false, round: 0, score: 0, target: null, total: 10, tries: 0,
+      pool() { return H.keys.filter(k => k !== 'skin' && layerState[H.layerOf(k)].on && layerState[H.layerOf(k)].op > 0.15); },
+      start() {
+        setIsolate(null); select(null); closePanels();
+        if (layerState.skin.op > 0.4) { layerState.skin.op = 0.3; H.setLayerOpacity('skin', 0.3); const r = layerList.querySelector('[data-layer="skin"] input[type=range]'); r.value = 0.3; paintRange(r); }
+        this.active = true; this.round = 0; this.score = 0; this.used = new Set();
+        $('quizBar').hidden = false; $('quizBtn').querySelector('.lbl').textContent = 'End quiz';
+        this.next();
+      },
+      next() {
+        if (this.round >= this.total) return this.finish();
+        const pool = this.pool().filter(k => !this.used.has(k));
+        if (!pool.length) return this.finish();
+        this.target = pool[Math.floor(Math.random() * pool.length)];
+        this.used.add(this.target); this.round++; this.tries = 0;
+        $('quizTarget').textContent = H.info(this.target).name;
+        this.paint();
+      },
+      paint() { $('quizScore').textContent = `${this.score} / ${this.round - 1 < 0 ? 0 : this.round - 1} · Q${this.round}/${this.total}`; },
+      flash(cls) { const b = $('quizBar'); b.classList.remove('ok', 'bad'); void b.offsetWidth; b.classList.add(cls); setTimeout(() => b.classList.remove(cls), 600); },
+      answer(k) {
+        if (k === this.target) {
+          if (this.tries === 0) this.score++;
+          this.flash('ok'); toast('Correct — ' + H.info(k).name);
+          selected = k; paintHighlights(); setTimeout(() => { selected = null; paintHighlights(); }, 900);
+          this.next();
+        } else {
+          this.tries++; this.flash('bad');
+          toast('That’s the ' + H.info(k).name + '. Try again.');
+          if (this.tries >= 2) { selected = this.target; paintHighlights(); focusOn(this.target); toast('Here it is — the ' + H.info(this.target).name, 2200); setTimeout(() => { selected = null; paintHighlights(); this.next(); }, 1800); }
+        }
+      },
+      skip() { selected = this.target; paintHighlights(); focusOn(this.target); toast('This is the ' + H.info(this.target).name, 2000); setTimeout(() => { selected = null; paintHighlights(); this.next(); }, 1600); },
+      finish() {
+        const answered = Math.min(this.round, this.total);
+        this.stop();
+        let best = 0; try { best = +localStorage.getItem('orbit-hn-best') || 0; if (this.score > best) localStorage.setItem('orbit-hn-best', this.score); } catch (e) {}
+        toast(`Quest complete: ${this.score} / ${answered}` + (this.score > best ? ' — new best!' : best ? ` (best ${best})` : ''), 3500);
+      },
+      stop() { this.active = false; $('quizBar').hidden = true; $('quizBtn').querySelector('.lbl').textContent = 'Quiz mode'; selected = null; paintHighlights(); }
+    };
+    $('quizBtn').addEventListener('click', () => quiz.active ? quiz.stop() : quiz.start());
+    $('quizSkip').addEventListener('click', () => quiz.skip());
+    $('quizEnd').addEventListener('click', () => quiz.stop());
+
+    /* ---------- mobile panels ---------- */
+    function openPanel(which) {
+      $('leftPanel').classList.toggle('open', which === 'left');
+      $('infoPanel').classList.toggle('open', which === 'right');
+      document.body.classList.toggle('panel-open', which === 'left');
+      // On phones, shift the 3D view up so the model stays visible above the open sheet.
+      if (which && innerWidth <= 960) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * (which === 'left' ? 0.26 : 0.2), innerWidth, innerHeight);
+      else camera.clearViewOffset();
+    }
+    function closePanels() { openPanel(null); }
+    $('mobLayers').addEventListener('click', () => openPanel('left'));
+    $('mobInfo').addEventListener('click', () => openPanel('right'));
+    canvas.addEventListener('pointerdown', () => { if (innerWidth <= 960 && $('leftPanel').classList.contains('open')) closePanels(); });
+
+    /* ---------- AR (WebXR) ---------- */
+    let arMode = false, hitSource = null, hitRequested = false, placed = false;
+    const reticle = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.09, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4f97ee }));
+    reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
+    const AR_SCALE = 0.075;
+    let arSupported = false, xrButton = null;
+    try { arSupported = !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-ar')); } catch (e) { arSupported = false; }
+    if (arSupported) {
+      xrButton = ARButton.createButton(renderer, { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: $('arOverlay') } });
+      $('xrHolder').appendChild(xrButton);
+    }
+    $('pageUrl').value = location.href.split('#')[0];
+    $('copyUrl').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('pageUrl').value); $('copyUrl').textContent = 'Copied'; } catch (e) { $('pageUrl').select(); } });
+    $('closeDlg').addEventListener('click', () => $('arDialog').close());
+
+    /* ----- iPhone / iPad: Apple Quick Look AR (USDZ made on the fly) ----- */
+    const quickLook = !arSupported && (() => { try { return document.createElement('a').relList.supports('ar'); } catch (e) { return false; } })();
+    let usdzUrl = null, usdzKey = '';
+    async function exportUSDZ() {
+      // Rebuild only when the visible layers change.
+      const key = H.LAYERS.map(l => layerState[l.id].on ? 1 : 0).join('');
+      if (usdzUrl && key === usdzKey) return usdzUrl;
+      const wrap = new THREE.Group();
+      const copy = model.clone(true);
+      copy.position.set(0, 0.47, 0);              // stand the model on the floor plane
+      copy.traverse(o => { if (o.isMesh && o.userData.layer === 'skin') o.visible = false; }); // hologram shader can't be exported
+      wrap.add(copy);
+      wrap.scale.setScalar(0.1);                    // 1 model unit ≈ 10 cm → about life size
+      wrap.updateMatrixWorld(true);
+      const exp = new USDZExporter();
+      const data = await new Promise((res, rej) => {
+        try { const r = exp.parse(wrap, res, rej, { quickLookCompatible: true }); if (r && r.then) r.then(res, rej); else if (r) res(r); }
+        catch (e) { rej(e); }
+      });
+      if (usdzUrl) URL.revokeObjectURL(usdzUrl);
+      usdzUrl = URL.createObjectURL(new Blob([data], { type: 'model/vnd.usdz+zip' }));
+      usdzKey = key;
+      return usdzUrl;
+    }
+    async function launchQuickLook() {
+      toast('Preparing AR model…', 4000);
+      try {
+        const url = await exportUSDZ();
+        const a = document.createElement('a');
+        a.rel = 'ar'; a.href = url + '#allowsContentScaling=1';
+        a.appendChild(document.createElement('img'));
+        document.body.appendChild(a); a.click(); a.remove();
+        toastEl.classList.remove('show');
+      } catch (e) {
+        console.error(e);
+        toast('Could not prepare the AR model on this device.', 3000);
+      }
+    }
+
+    function launchAR() { if (camOn) stopCam(); if (xrButton) xrButton.click(); else if (quickLook) launchQuickLook(); else $('arDialog').showModal(); }
+    $('arBtn').addEventListener('click', launchAR);
+
+    // AR overlay controls
+    const arBottom = $('arBottom');
+    // Taps on buttons and on the info card must not also count as taps in the 3D scene.
+    $('arOverlay').addEventListener('beforexrselect', e => { if (e.target.closest('button, .ar-info')) e.preventDefault(); });
+    const arCtl = [
+      ['⟲', () => holder.rotation.y -= Math.PI / 8], ['⟳', () => holder.rotation.y += Math.PI / 8],
+      ['−', () => holder.scale.multiplyScalar(0.8)], ['+', () => holder.scale.multiplyScalar(1.25)]
+    ];
+    arCtl.forEach(([t, fn]) => { const b = document.createElement('button'); b.className = 'ar-btn'; b.textContent = t; b.addEventListener('click', fn); arBottom.appendChild(b); });
+    const arExplode = document.createElement('button');
+    arExplode.className = 'ar-btn'; arExplode.textContent = 'Explode';
+    arExplode.addEventListener('click', () => { explodeT = explodeT > 0.5 ? 0 : 1; arExplode.classList.toggle('on', explodeT > 0.5); ex.value = explodeT; paintRange(ex); });
+    arBottom.appendChild(arExplode);
+    ['skin', 'muscles', 'vessels', 'nerves', 'bones'].forEach(id => {
+      const b = document.createElement('button'); b.className = 'ar-btn on'; b.dataset.layer = id;
+      b.textContent = id === 'nerves' ? 'Nerves' : layerById[id].label;
+      b.addEventListener('click', () => { setLayer(id, !layerState[id].on); b.classList.toggle('on', layerState[id].on); if (!selected) showArInfo(null); });
+      arBottom.appendChild(b);
+    });
+    $('arExit').addEventListener('click', () => renderer.xr.getSession()?.end());
+
+    // AR info card for tapped structures
+    function showArInfo(k) {
+      selected = k; paintHighlights();
+      if (!k) { $('arInfo').hidden = true; $('arHint').hidden = false; return; }
+      const inf = H.info(k);
+      $('arInfoName').textContent = inf.name;
+      $('arInfoSys').textContent = inf.sys;
+      $('arInfoDesc').textContent = inf.desc;
+      $('arInfoClin').textContent = ' ' + inf.clin;
+      $('arInfo').hidden = false; $('arHint').hidden = true;
+    }
+    $('arInfoClose').addEventListener('click', () => showArInfo(null));
+
+    // Two-finger gestures in AR: pinch to resize, twist to rotate.
+    let pinch = null, gestureUntil = 0;
+    const tdist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    const tang = (a, b) => Math.atan2(b.clientY - a.clientY, b.clientX - a.clientX);
+    const ov = $('arOverlay');
+    ov.addEventListener('touchstart', e => {
+      if (!arMode || e.touches.length < 2 || e.target.closest('button, .ar-info')) return;
+      const [a, b] = e.touches;
+      pinch = { d: tdist(a, b), ang: tang(a, b), s: holder.scale.x, r: holder.rotation.y };
+      gestureUntil = Infinity;
+    }, { passive: true });
+    ov.addEventListener('touchmove', e => {
+      if (!pinch || e.touches.length < 2) return;
+      const [a, b] = e.touches;
+      const s = THREE.MathUtils.clamp(pinch.s * tdist(a, b) / pinch.d, AR_SCALE * 0.25, AR_SCALE * 6);
+      holder.scale.setScalar(s);
+      holder.rotation.y = pinch.r - (tang(a, b) - pinch.ang);
+    }, { passive: true });
+    ov.addEventListener('touchend', e => {
+      if (pinch && e.touches.length < 2) { pinch = null; gestureUntil = performance.now() + 450; }
+    }, { passive: true });
+
+    // Soft contact shadow under the model in AR, so it looks like it sits on the table.
+    const shadow = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d'), grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      grd.addColorStop(0, 'rgba(0,0,0,0.55)'); grd.addColorStop(0.55, 'rgba(0,0,0,0.25)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+      m.position.y = 0.005; m.renderOrder = -1; m.visible = false;
+      holder.add(m);
+      return m;
+    })();
+
+    renderer.xr.addEventListener('sessionstart', () => {
+      arMode = true; placed = false; hitRequested = false; hitSource = null;
+      document.body.classList.add('in-ar');
+      controls.enabled = false;
+      holder.visible = false;
+      holder.scale.setScalar(AR_SCALE);
+      holder.position.set(0, 0, 0);
+      model.position.y = 0.5;
+      base.position.y = 0;
+      base.visible = false; shadow.visible = true;
+      showArInfo(null);
+      $('arMsg').textContent = 'Move your phone slowly to find a surface…';
+    });
+    renderer.xr.addEventListener('sessionend', () => {
+      arMode = false; hitSource = null; reticle.visible = false; pinch = null;
+      document.body.classList.remove('in-ar');
+      controls.enabled = true;
+      holder.visible = true; holder.scale.setScalar(1); holder.position.set(0, 0, 0); holder.rotation.set(0, 0, 0);
+      model.position.y = DESK_Y; base.position.y = DESK_Y - 0.5;
+      base.visible = true; shadow.visible = false;
+      showArInfo(null);
+      onResize();
+    });
+
+    // Screen taps in AR: tap a structure to identify it, tap the floor to (re)place the model.
+    const controller = renderer.xr.getController(0);
+    const arRay = new THREE.Raycaster(), rotM = new THREE.Matrix4();
+    function pickAR() {
+      rotM.identity().extractRotation(controller.matrixWorld);
+      arRay.ray.origin.setFromMatrixPosition(controller.matrixWorld);
+      arRay.ray.direction.set(0, 0, -1).applyMatrix4(rotM);
+      const list = H.meshes.filter(m => m.visible && m.userData.key !== 'skin' && layerState[m.userData.layer].on && layerState[m.userData.layer].op > 0.15);
+      const hit = arRay.intersectObjects(list, false)[0];
+      return hit ? hit.object.userData.key : null;
+    }
+    controller.addEventListener('select', () => {
+      if (pinch || performance.now() < gestureUntil) return;   // that was a pinch, not a tap
+      if (placed && holder.visible) {
+        const k = pickAR();
+        if (k) { showArInfo(k === selected ? null : k); return; }
+      }
+      if (!reticle.visible) return;
+      holder.position.setFromMatrixPosition(reticle.matrix);
+      const cam = renderer.xr.getCamera().getWorldPosition(new THREE.Vector3());
+      holder.rotation.set(0, Math.atan2(cam.x - holder.position.x, cam.z - holder.position.z), 0);
+      holder.visible = true;
+      if (!placed) $('arMsg').textContent = 'Placed! Tap a part to learn about it. Tap the floor to move it.';
+      placed = true;
+    });
+    scene.add(controller);
+
+    /* ---------- live camera mode ---------- */
+    // The phone's camera fills the background; the phone's motion sensors turn the 3D camera,
+    // so the model stays put in the room while you move around it (works on Android and iPhone).
+    const camFeed = $('camFeed');
+    let camStream = null;
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const zee = new THREE.Vector3(0, 0, 1), eul = new THREE.Euler(), qa = new THREE.Quaternion(),
+          qFix = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)); // look out of the back of the phone
+    function orientToQuat(q, a, b, g, o) {
+      eul.set(b, a, -g, 'YXZ'); q.setFromEuler(eul); q.multiply(qFix); q.multiply(qa.setFromAxisAngle(zee, -o));
+    }
+    function onOrient(e) {
+      if (!camOn || (e.alpha == null && e.beta == null)) return;
+      const d = THREE.MathUtils.degToRad;
+      const o = d((screen.orientation && screen.orientation.angle) || window.orientation || 0);
+      orientToQuat(gyroQ, d(e.alpha || 0), d(e.beta || 0), d(e.gamma || 0), o);
+      if (!gyroActive) {
+        gyroActive = true; tween = null; controls.enabled = false;
+        document.body.classList.add('gyro');
+        camera.position.set(0, 0, 0); camera.quaternion.copy(gyroQ);
+        placeInFront();
+        toast('Move your phone to look around · drag to turn · pinch to resize', 3200);
+      }
+    }
+    function placeInFront() {
+      const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(gyroQ);
+      dir.y = THREE.MathUtils.clamp(dir.y, -0.45, 0.45); dir.normalize();
+      holder.position.copy(dir).multiplyScalar(innerWidth < 700 ? 8.5 : 7.5);
+      holder.rotation.set(0, Math.atan2(-dir.x, -dir.z), 0);   // face toward you
+      holder.scale.setScalar(1);
+    }
+    async function startCam() {
+      $('camPrompt').hidden = true;
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('The camera only works when the site is opened over https (or localhost). See HOW-TO-RUN.txt.', 4000); return;
+      }
+      // iPhone asks for motion permission; it must be requested straight from the tap.
+      let motionOK = true;
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try { motionOK = (await DeviceOrientationEvent.requestPermission()) === 'granted'; } catch (e) { motionOK = false; }
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ audio: false,
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      } catch (e) {
+        toast(e && e.name === 'NotAllowedError' ? 'Camera permission was blocked. Allow it in your browser settings and try again.' : 'Could not open the camera on this device.', 4000);
+        return;
+      }
+      camFeed.srcObject = camStream;
+      try { await camFeed.play(); } catch (e) {}
+      const fm = camStream.getVideoTracks()[0].getSettings().facingMode;
+      camFeed.classList.toggle('mirror', fm === 'user' || (!fm && !coarse));   // laptop webcams act like a mirror
+      camOn = true;
+      document.body.classList.add('cam-on');
+      base.visible = false;
+      camera.fov = 55; camera.updateProjectionMatrix();
+      $('camBtn').querySelector('.lbl').textContent = 'Exit camera';
+      if (motionOK) addEventListener('deviceorientation', onOrient);
+      if (!coarse) toast('Camera on. Drag to rotate the model.', 2500);
+    }
+    function stopCam() {
+      removeEventListener('deviceorientation', onOrient);
+      if (camStream) camStream.getTracks().forEach(t => t.stop());
+      camStream = null; camFeed.srcObject = null;
+      camOn = false; gyroActive = false; camPinch = null; camDrag = null;
+      document.body.classList.remove('cam-on', 'gyro');
+      holder.position.set(0, 0, 0); holder.rotation.set(0, 0, 0); holder.scale.setScalar(1);
+      base.visible = true;
+      camera.fov = 35; camera.updateProjectionMatrix();
+      camera.position.copy(viewPos('home')); controls.target.set(0, 0, 0);
+      controls.enabled = true; controls.update();
+      $('camBtn').querySelector('.lbl').textContent = 'Camera';
+    }
+    $('camBtn').addEventListener('click', () => camOn ? stopCam() : startCam());
+    $('camYes').addEventListener('click', startCam);
+    $('camNo').addEventListener('click', () => $('camPrompt').hidden = true);
+    $('camAR').addEventListener('click', () => { $('camPrompt').hidden = true; launchAR(); });
+    $('camRecenter').addEventListener('click', placeInFront);
+
+    // In camera mode: one finger turns the model, two fingers resize it.
+    let camDrag = null, camPinch = null;
+    canvas.addEventListener('pointerdown', e => { if (gyroActive && e.isPrimary) camDrag = { x: e.clientX, r: holder.rotation.y }; });
+    canvas.addEventListener('pointermove', e => { if (gyroActive && camDrag && !camPinch && e.isPrimary) holder.rotation.y = camDrag.r + (e.clientX - camDrag.x) * 0.012; });
+    addEventListener('pointerup', () => { camDrag = null; });
+    canvas.addEventListener('touchstart', e => {
+      if (!gyroActive || e.touches.length < 2) return;
+      const [a, b] = e.touches;
+      camPinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), s: holder.scale.x };
+    }, { passive: true });
+    canvas.addEventListener('touchmove', e => {
+      if (!camPinch || e.touches.length < 2) return;
+      const [a, b] = e.touches;
+      holder.scale.setScalar(THREE.MathUtils.clamp(camPinch.s * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / camPinch.d, 0.3, 3));
+    }, { passive: true });
+    canvas.addEventListener('touchend', e => { if (e.touches.length < 2) camPinch = null; }, { passive: true });
+
+    // Offer the camera as soon as the page opens on a phone.
+    if (coarse && window.isSecureContext && navigator.mediaDevices && !location.hash) {
+      $('camAR').hidden = !arSupported;
+      setTimeout(() => { if (!camOn) $('camPrompt').hidden = false; }, 700);
+    }
+
+    /* ---------- loop ---------- */
+    function onResize() {
+      if (arMode) return;
+      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight, false);
+    }
+    addEventListener('resize', onResize);
+    const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const clock = new THREE.Clock();
+    renderer.setAnimationLoop((time, frame) => {
+      const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+      if (arMode && frame) {
+        const refSpace = renderer.xr.getReferenceSpace(), session = renderer.xr.getSession();
+        if (!hitRequested) {
+          hitRequested = true;
+          session.requestReferenceSpace('viewer').then(vs => session.requestHitTestSource({ space: vs })).then(src => hitSource = src).catch(() => {});
+        }
+        if (hitSource) {
+          const res = frame.getHitTestResults(hitSource);
+          if (res.length) {
+            reticle.visible = true;
+            reticle.matrix.fromArray(res[0].getPose(refSpace).transform.matrix);
+            if (!placed) $('arMsg').textContent = 'Surface found — tap to place the model.';
+          } else reticle.visible = false;
+        }
+      } else {
+        if (gyroActive) camera.quaternion.slerp(gyroQ, 0.35);
+        else if (tween) {
+          const k = Math.min(1, (performance.now() - tween.s) / tween.dur), e = ease(k);
+          camera.position.lerpVectors(tween.p0, tween.p1, e);
+          controls.target.lerpVectors(tween.t0, tween.t1, e);
+          if (k >= 1) tween = null;
+        }
+        if (!gyroActive) controls.update();
+        processHover();
+      }
+      if (Math.abs(explodeT - explodeCur) > 0.0005) { explodeCur += (explodeT - explodeCur) * Math.min(1, dt * 8); H.setExplode(explodeCur * 1.6); }
+      ring1.material.opacity = 0.3 + 0.2 * Math.sin(t * 2);
+      ring2.scale.setScalar(1 + 0.05 * Math.sin(t * 1.3));
+      renderer.render(scene, camera);
+    });
+
+    /* ---------- deep links ---------- */
+    $('loading').classList.add('done');
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) {
+      const f = q.toLowerCase();
+      const k = H.keys.find(k => H.info(k).name.toLowerCase().includes(f)) || H.keys.find(k => k.includes(f) || H.info(k).desc.toLowerCase().includes(f));
+      if (k) setTimeout(() => select(k, true), 300);
+      else { $('structSearch').value = q; renderList(q); $('tabList').click(); toast(`No exact match for “${q}” — browse the list.`, 2600); }
+    }
+    if (location.hash === '#quiz') setTimeout(() => quiz.start(), 400);
+    if (location.hash === '#ar') setTimeout(() => { if (arSupported || quickLook) toast('Tap “View in AR” to start.', 2500); else $('arDialog').showModal(); }, 400);
+  </script>
+  <!-- QR code: always points at the Head & Neck page on whatever address the site is served from -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script>
+  (function () {
+    var box = document.getElementById('qrBox'), note = document.getElementById('qrNote'), dl = document.getElementById('qrDownload');
+    if (!box) return;
+    var url = null;
+    try { if (/^https?:$/.test(location.protocol)) url = new URL(box.getAttribute('data-target') || 'head-neck.html', location.href).href; } catch (e) {}
+    if (!url || typeof qrcode !== 'function') {
+      box.textContent = 'QR appears when the site is opened from a web address';
+      if (note) note.textContent = 'Run serve.ps1 or put the site online (see HOW-TO-RUN.txt).';
+      if (dl) dl.hidden = true;
+      return;
+    }
+    var qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    if (note) {
+      note.textContent = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+        ? 'This code points to localhost, which only opens on this computer. Use Wi-Fi mode or put the site online (see HOW-TO-RUN.txt) and it updates itself.'
+        : url;
+    }
+    if (dl) dl.addEventListener('click', function () {
+      var svg = qr.createSvgTag({ cellSize: 12, margin: 4 });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      a.download = 'orbit-mednova-head-neck-qr.svg';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+  })();
+  </script>
+</body>
+</html>
