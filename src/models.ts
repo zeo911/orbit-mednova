@@ -37,6 +37,8 @@ export interface ModelDef {
   cutaway?: { layers: LayerId[]; keep: [number, number, number]; view: 'side' | 'front' | 'top' };
   /** Exam guide and clinical cases, shown in the "Clinic" tab. */
   clinic?: Clinic;
+  /** Layers switched off when the model opens (still in the Layers panel, and used by clinical cases). */
+  hiddenAtStart?: LayerId[];
 }
 
 const HEAD: ModelDef = {
@@ -98,6 +100,8 @@ const EYE: ModelDef = {
   // Nerves stay whole, so the optic nerve can be followed back to the chiasm.
   cutaway: { layers: ['organs', 'muscles', 'bones', 'vessels'], keep: [-1, 0, 0], view: 'side' },
   clinic: EYE_CLINIC,
+  // Open on the eye itself; the orbit bones hid most of it. Cases that need bones still show them.
+  hiddenAtStart: ['bones'],
 };
 
 export const MODELS: ModelDef[] = [HEAD, EYE];

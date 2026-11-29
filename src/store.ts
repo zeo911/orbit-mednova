@@ -83,7 +83,7 @@ interface State {
 
 const initialLayers = (): LayerState => {
   const s = {} as LayerState;
-  for (const l of LAYERS) s[l.id] = { on: true, op: l.id === 'skin' ? 0.85 : 1 };
+  for (const l of LAYERS) s[l.id] = { on: !MODEL.hiddenAtStart?.includes(l.id), op: l.id === 'skin' ? 0.85 : 1 };
   return s;
 };
 
