@@ -218,6 +218,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
     .chip.soon { background: rgba(255,255,255,.35); color: var(--muted); }
     .region.soon-card { background: rgba(255,255,255,.22); border: 1px dashed rgba(40,32,20,.22); }
     .region.live .btn { align-self: flex-start; }
+    /* Second live card (Eye & Orbit): a teal tint so the two live cards read apart. */
+    .region.live.eye { background: radial-gradient(420px 280px at 80% 10%, rgba(94,224,208,.38), transparent 60%), linear-gradient(160deg, #1d3a44 0%, #172630 70%); }
+    .region.live.eye h3 { font-size: 26px; }
+    .region.live.eye svg.ico { width: 190px; height: 190px; color: #7fe3d4; }
+    .region.wide { grid-column: span 2; }
 
     .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
     .feat { padding: 24px; border-radius: 22px; }
@@ -255,6 +260,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
       .features { grid-template-columns: repeat(2, 1fr); }
       .regions { grid-template-columns: 1fr 1fr; }
       .region.live { grid-column: span 2; grid-row: span 1; }
+      .region.wide { grid-column: span 1; }
     }
     @media (max-width: 900px) {
       .hero { min-height: 0; }
@@ -450,7 +456,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
       <div class="sec-head reveal">
         <div>
           <span class="eyebrow">Body regions</span>
-          <h2>Start with the head &amp; neck. More regions are on the way.</h2>
+          <h2>Head &amp; neck and the eye are live. More regions are on the way.</h2>
         </div>
         <p>Every region comes with tissue layers, labels, short clinical notes and its own quiz.</p>
       </div>
@@ -472,6 +478,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
             <path d="M54 97v18M66 97v18" stroke-dasharray="3 3"/>
           </svg>
         </a>
+        <a class="region live eye reveal" href="head-neck.html?model=eye">
+          <div>
+            <span class="chip live-chip"><span class="dot" style="background:#2fbf71"></span>Live now</span>
+            <h3 style="margin-top:16px">Eye &amp; Orbit</h3>
+            <p>Eyeball layers, extraocular muscles, the optic nerve and visual pathway, orbit bones — with an exam guide and clinical cases.</p>
+          </div>
+          <span class="btn btn-primary btn-sm">Open 3D model
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+          <svg class="ico" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M10 60c14-22 32-33 50-33s36 11 50 33c-14 22-32 33-50 33S24 82 10 60z"/>
+            <circle cx="60" cy="60" r="20"/><circle cx="60" cy="60" r="8"/>
+            <circle cx="67" cy="53" r="3"/>
+            <path d="M60 18v-8M36 24l-4-7M84 24l4-7" stroke-dasharray="3 3"/>
+          </svg>
+        </a>
         <div class="region glass soon-card reveal">
           <div><h3>Neuroanatomy</h3><p>Lobes, ventricles, deep nuclei and the circle of Willis.</p></div>
           <div class="meta"><span class="chip soon">Coming soon</span></div>
@@ -487,7 +509,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
           <div class="meta"><span class="chip soon">Coming soon</span></div>
           <svg class="ico" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M30 20h40v14c0 8-10 10-10 18s10 10 10 18v10H30V70c0-8 10-10 10-18S30 42 30 34z"/></svg>
         </div>
-        <div class="region glass soon-card reveal">
+        <div class="region glass soon-card wide reveal">
           <div><h3>Upper &amp; Lower Limb</h3><p>Joints, compartments, brachial and lumbosacral plexus.</p></div>
           <div class="meta"><span class="chip soon">Coming soon</span></div>
           <svg class="ico" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M40 10v34l-6 30 6 16M60 10v34l6 30-6 16"/><circle cx="40" cy="46" r="5"/><circle cx="60" cy="46" r="5"/></svg>
