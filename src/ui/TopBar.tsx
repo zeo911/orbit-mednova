@@ -36,7 +36,7 @@ export function TopBar() {
 
   return (
     <header className="topbar glass">
-      <a className="brand" href={import.meta.env.BASE_URL}>
+      <a className="brand" href={`${import.meta.env.BASE_URL}index.html`}>
         <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={28} height={28} />
         <span>Orbit <b>MedNova</b></span>
       </a>

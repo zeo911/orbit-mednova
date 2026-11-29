@@ -10,7 +10,11 @@ export default defineConfig({
   server: { port: 5173, watch: { ignored: ['**/dist/**', '**/tools/**'] } },
   build: {
     // three.js is large; keep it in its own cached chunk.
-    rollupOptions: { output: { manualChunks: { three: ['three'] } } },
+    // The React app is head-neck.html; the landing page is plain HTML in public/index.html.
+    rollupOptions: {
+      input: 'head-neck.html',
+      output: { manualChunks: { three: ['three'] } },
+    },
     chunkSizeWarningLimit: 1200,
   },
 });
