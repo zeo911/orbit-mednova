@@ -36,8 +36,8 @@ export function TopBar() {
 
   return (
     <header className="topbar glass">
-      <a className="brand" href="/">
-        <img src="/logo.svg" alt="" width={28} height={28} />
+      <a className="brand" href={import.meta.env.BASE_URL}>
+        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={28} height={28} />
         <span>Orbit <b>MedNova</b></span>
       </a>
       <h1>{MODEL.title} <small>{MODEL.subtitle}</small></h1>
