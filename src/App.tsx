@@ -12,6 +12,7 @@ import { ArOverlay } from './ar/ArOverlay';
 import { ArDialog } from './ar/ArDialog';
 import { detectAR } from './ar/xr';
 import { startQuiz } from './quiz';
+import { CamFeed, CamPrompt, RecenterButton } from './camera/CamUI';
 
 export default function App() {
   const rig = useStore((s) => s.rig);
@@ -43,6 +44,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <CamFeed />
       <Viewer />
       <TopBar />
       <LeftPanel />
@@ -52,6 +54,8 @@ export default function App() {
       <Toast />
       <ArOverlay />
       <ArDialog />
+      <CamPrompt />
+      <RecenterButton />
       {!rig && (
         <div className="loader">
           {error ? (

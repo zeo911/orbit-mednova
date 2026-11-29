@@ -10,6 +10,7 @@ import { AnatomyModel } from './AnatomyModel';
 import { CaseScenes } from '../clinic/CaseSceneRunner';
 import { CameraRig, viewPos } from './CameraRig';
 import { ArController } from '../ar/ArController';
+import { CamController } from '../camera/CamController';
 
 const DESK_Y = -1.75;
 
@@ -69,6 +70,7 @@ function Register({ holder }: { holder: RefObject<THREE.Group | null> }) {
 export function Viewer() {
   const autoRotate = useStore((s) => s.autoRotate);
   const arMode = useStore((s) => s.arMode);
+  const gyro = useStore((s) => s.gyro);
   const select = useStore((s) => s.select);
   const holder = useRef<THREE.Group>(null);
   const model = useRef<THREE.Group>(null);
@@ -98,10 +100,11 @@ export function Viewer() {
       </group>
       {!arMode && <SelectedLabel />}
 
-      <OrbitControls makeDefault enabled={!arMode} enableDamping dampingFactor={0.08} minDistance={1.6} maxDistance={16} autoRotate={autoRotate && !arMode} autoRotateSpeed={1.2} />
+      <OrbitControls makeDefault enabled={!arMode && !gyro} enableDamping dampingFactor={0.08} minDistance={1.6} maxDistance={16} autoRotate={autoRotate && !arMode && !gyro} autoRotateSpeed={1.2} />
       <CameraRig />
       <CaseScenes />
       <ArController holder={holder} model={model} decor={decor} deskY={DESK_Y} />
+      <CamController holder={holder} decor={decor} />
       <Register holder={holder} />
     </Canvas>
   );

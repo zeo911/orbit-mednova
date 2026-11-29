@@ -21,7 +21,8 @@ export function CameraRig() {
   const tween = useRef<Tween | null>(null);
 
   useEffect(() => {
-    if (!request || !controls) return;
+    // In motion-sensor camera mode the phone steers the view; preset views don't apply.
+    if (!request || !controls || useStore.getState().gyro) return;
     let pos: THREE.Vector3, target: THREE.Vector3;
     if (request.kind === 'view') {
       pos = viewPos(request.view);

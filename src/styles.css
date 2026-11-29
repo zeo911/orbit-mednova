@@ -217,6 +217,22 @@ body.in-ar .ar-overlay {
 .ar-info p { font-size: 13px; line-height: 1.5; margin: 6px 0; }
 .ar-info .clin { background: rgba(238, 116, 24, 0.1); border-left: 3px solid var(--orange); padding: 6px 10px; border-radius: 0 8px 8px 0; }
 
+/* ---------- live camera mode ---------- */
+.cam-feed { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; background: #000; }
+.cam-feed.mirror { transform: scaleX(-1); }
+body.cam-on { background: #000; }
+body.cam-on .cam-feed { display: block; }
+.views button.cam-btn, .mob button.cam-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.views button.cam-btn.on, .mob button.cam-btn.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.cam-prompt { position: fixed; z-index: 45; left: 50%; bottom: 84px; transform: translateX(-50%); width: min(420px, calc(100% - 24px)); padding: 18px; border-radius: 22px; }
+.cam-prompt b { display: block; font-size: 17px; letter-spacing: -0.01em; }
+.cam-prompt p { margin: 6px 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.cam-prompt .row2 { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn.primary:hover { background: #1f5fc4; }
+.cam-recenter { position: fixed; z-index: 12; right: 16px; bottom: 34px; background: rgba(250, 247, 240, 0.92); }
+@media (max-width: 960px) { .cam-recenter { right: 12px; bottom: 70px; } }
+
 /* ---------- AR help dialog ---------- */
 .ar-dialog { max-width: 560px; width: calc(100vw - 32px); padding: 24px; color: var(--ink); font-family: var(--font); background: rgba(240, 235, 222, 0.97); }
 .ar-dialog::backdrop { background: rgba(27, 34, 48, 0.35); backdrop-filter: blur(3px); }

@@ -42,6 +42,14 @@ interface State {
   arMsg: string;
   arDialog: boolean;
   loadProgress: number;
+  /** Live camera mode: the camera feed is the background (see src/camera). */
+  camOn: boolean;
+  /** Camera mode with the phone's motion sensors steering the view (the model stays put in the room). */
+  gyro: boolean;
+  /** The "See it in your room" card offered on phones. */
+  camPrompt: boolean;
+  /** Bumped to put the model back in front of the viewer in camera mode. */
+  recenterN: number;
 
   layers: LayerState;
   selected: string | null;
@@ -103,6 +111,10 @@ export const useStore = create<State>((set, get) => ({
   arMsg: '',
   arDialog: false,
   loadProgress: 0,
+  camOn: false,
+  gyro: false,
+  camPrompt: false,
+  recenterN: 0,
   layers: initialLayers(),
   selected: null,
   hovered: null,
