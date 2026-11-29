@@ -152,15 +152,15 @@ async function loadGlb(url: string, onProgress?: (p: number) => void): Promise<A
 }
 
 export async function loadRig(onProgress?: (p: number) => void): Promise<AnatomyRig> {
-  if (await glbExists(MODEL_URL)) {
-    try {
-      return await loadGlb(MODEL_URL, onProgress);
-    } catch (e) {
-      if (!MODEL.procedural) throw e;
-      console.warn(`Could not load ${MODEL_URL}; using the built-in model instead.`, e);
+  // Load straight away (no HEAD check first): saves a round trip and lets the page's
+  // <link rel="preload"> be reused. A missing file fails to parse and falls through below.
+  try {
+    return await loadGlb(MODEL_URL, onProgress);
+  } catch (e) {
+    if (!MODEL.procedural) {
+      throw (await glbExists(MODEL_URL)) ? e : new Error(`${MODEL_URL} is missing — see public/models/README.md.`);
     }
-  } else if (!MODEL.procedural) {
-    throw new Error(`${MODEL_URL} is missing — see public/models/README.md.`);
+    console.warn(`Could not load ${MODEL_URL}; using the built-in model instead.`, e);
   }
   const { root, pivot } = buildProceduralModel();
   return makeRig(root, 'procedural', pivot);

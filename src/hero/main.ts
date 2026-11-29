@@ -8,6 +8,7 @@ import { loadRig } from '../anatomy/loadRig';
 import { applyOpacity, applyVisibility, centerOf, type AnatomyRig, type LayerState } from '../anatomy/rig';
 import { LAYERS, type LayerId } from '../anatomy/data';
 import { makeGradCap, type GradCap } from './gradCap';
+import { mergeForHero } from './merge';
 
 const wrap = document.querySelector<HTMLElement>('.hero-visual')!;
 const canvas = document.getElementById('heroCanvas') as HTMLCanvasElement;
@@ -16,7 +17,8 @@ const anchorsEl = document.getElementById('anchors')!;
 const statCount = document.getElementById('statCount');
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// 1.5 looks the same on phones/retina here and draws ~45% fewer pixels than 2.
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
@@ -100,22 +102,33 @@ function measureCrown(rig: AnatomyRig) {
 
 let rig: AnatomyRig | null = null;
 let cap: GradCap | null = null;
+let firstFrame = true;
 
-loadRig().then((r) => {
-  rig = r;
+loadRig().then(async (full) => {
+  if (statCount) statCount.textContent = String(full.keys.length);
+
+  // Measure on the full model (its own coordinates): label positions and the top of the head.
+  full.root.updateMatrixWorld(true);
+  for (const a of anchorDefs) {
+    if (full.byKey.has(a.key)) a.local.copy(full.root.worldToLocal(centerOf(full, a.key)));
+  }
+  const { crown, width, depth } = measureCrown(full);
+
+  // Then batch it for speed; the merged model keeps the same coordinates.
+  const r = mergeForHero(full);
   r.root.position.set(0, -1.75, 0.15);
   turntable.add(r.root);
-  if (statCount) statCount.textContent = String(r.keys.length);
 
-  // Pin labels to the real structures.
-  r.root.updateMatrixWorld(true);
-  for (const a of anchorDefs) {
-    if (r.byKey.has(a.key)) a.local.copy(r.root.worldToLocal(centerOf(r, a.key)));
-  }
+  const c = makeGradCap(crown, width, depth);
+  r.root.add(c.group);
 
-  const { crown, width, depth } = measureCrown(r);
-  cap = makeGradCap(crown, width, depth);
-  r.root.add(cap.group);
+  // Compile every shader up front (hidden layers too), so the page doesn't freeze
+  // when the model first appears or when a layer fades in.
+  r.root.traverse((o) => { o.visible = true; });
+  try { await renderer.compileAsync(scene, camera); } catch { /* falls back to compiling on first draw */ }
+
+  rig = r;
+  cap = c;
 }).catch((e) => console.error('Hero model failed to load', e));
 
 // Sizing.
@@ -163,12 +176,20 @@ renderer.setAnimationLoop(() => {
   ring2.scale.setScalar(1.2 + 0.08 * Math.sin(t * 1.3));
 
   if (rig) {
+    // Only touch the ~1,200 parts while a layer is fading.
+    let fading = false;
     for (const id of ALL) {
-      layers[id].op += (target[id] - layers[id].op) * Math.min(1, dt * 4);
-      layers[id].on = layers[id].op > 0.02;
+      const d = target[id] - layers[id].op;
+      if (Math.abs(d) < 0.002) { layers[id].op = target[id]; continue; }
+      layers[id].op += d * Math.min(1, dt * 4);
+      fading = true;
     }
-    applyVisibility(rig, layers, null);
-    applyOpacity(rig, layers);
+    if (fading || firstFrame) {
+      for (const id of ALL) layers[id].on = layers[id].op > 0.02;
+      applyVisibility(rig, layers, null);
+      applyOpacity(rig, layers);
+      firstFrame = false;
+    }
     cap?.update(reduced ? 0 : t);
   }
   renderer.render(scene, camera);

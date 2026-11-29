@@ -107,9 +107,11 @@ export function applyOpacity(rig: AnatomyRig, layers: LayerState) {
       if (mt.uniforms?.uOpacity) { mt.uniforms.uOpacity.value = op; return; }
       const o0 = m.userData.mats0[i];
       mt.opacity = o0.opacity * op;
-      mt.transparent = o0.transparent || mt.opacity < 0.999;
       mt.depthWrite = mt.opacity > 0.6;
-      mt.needsUpdate = true;
+      // Only a change of `transparent` needs the shader re-checked; flagging needsUpdate every
+      // call made the GPU driver re-validate ~1,000 materials each frame.
+      const transparent = o0.transparent || mt.opacity < 0.999;
+      if (mt.transparent !== transparent) { mt.transparent = transparent; mt.needsUpdate = true; }
     });
   }
 }
