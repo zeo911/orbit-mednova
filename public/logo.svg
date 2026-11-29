@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="200 280 620 690" width="620" height="690">
+  <defs>
+    <linearGradient id="omBlue" x1="0" y1="0" x2="1" y2="0.15">
+      <stop offset="0" stop-color="#2aa6e0"/>
+      <stop offset="0.55" stop-color="#2667b8"/>
+      <stop offset="1" stop-color="#25398a"/>
+    </linearGradient>
+    <linearGradient id="omTail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1b80c8"/>
+      <stop offset="1" stop-color="#2a6fbe"/>
+    </linearGradient>
+    <linearGradient id="omCore" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f08a2c"/>
+      <stop offset="1" stop-color="#e8483c"/>
+    </linearGradient>
+  </defs>
+  <!-- unwinding tail into a spiral -->
+  <path d="M705 742 C 640 850, 480 945, 330 946 A 90 90 0 0 1 318 765 A 80 80 0 0 1 318 925 A 62 62 0 0 1 318 801 A 46 46 0 0 1 318 893 A 30 30 0 0 1 318 833 A 16 16 0 0 1 318 865"
+        fill="none" stroke="url(#omTail)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- concentric rings -->
+  <circle cx="555" cy="545" r="255" fill="url(#omBlue)"/>
+  <circle cx="555" cy="545" r="228" fill="#e59b28"/>
+  <circle cx="555" cy="545" r="185" fill="url(#omBlue)"/>
+  <circle cx="555" cy="545" r="135" fill="#e59b28"/>
+  <circle cx="555" cy="545" r="70" fill="url(#omBlue)"/>
+  <circle cx="555" cy="545" r="46" fill="url(#omCore)"/>
+  <circle cx="555" cy="545" r="33" fill="#d4245a"/>
+  <circle cx="555" cy="545" r="19" fill="#e59b28"/>
+</svg>

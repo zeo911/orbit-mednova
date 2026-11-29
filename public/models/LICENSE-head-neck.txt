@@ -1,0 +1,19 @@
+head-neck.glb
+=============
+
+This 3D model is an adapted excerpt (head and neck region, decimated and recoloured)
+of the Z-Anatomy atlas, and is licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International License:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Attribution:
+- "Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0"
+  https://github.com/Z-Anatomy/The-blend
+- "BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan"
+  https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+- "Cranial Nerves and Foramina - by University of Dundee, CAHID - CC-BY 4.0"
+
+Parts under non-commercial licences in the source atlas (inner ear, kidney) were excluded.
+
+Produced with tools/export_head_neck.py. This license covers the model file only,
+not the Orbit MedNova application code.
