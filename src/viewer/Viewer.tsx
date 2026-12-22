@@ -4,9 +4,11 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Html, OrbitControls } from '@react-three/drei';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useStore } from '../store';
+import { MODEL } from '../models';
 import { centerOf } from '../anatomy/rig';
 import { infoOf } from '../anatomy/data';
 import { AnatomyModel } from './AnatomyModel';
+import { BodyPlanes } from './BodyPlanes';
 import { CaseScenes } from '../clinic/CaseSceneRunner';
 import { CameraRig, viewPos } from './CameraRig';
 import { ArController } from '../ar/ArController';
@@ -72,6 +74,7 @@ export function Viewer() {
   const arMode = useStore((s) => s.arMode);
   const gyro = useStore((s) => s.gyro);
   const select = useStore((s) => s.select);
+  const apart = useStore((s) => MODEL.explodeBy === 'category' && s.explode > 0);
   const holder = useRef<THREE.Group>(null);
   const model = useRef<THREE.Group>(null);
   const decor = useRef<THREE.Group>(null);
@@ -91,16 +94,19 @@ export function Viewer() {
 
       <group ref={holder}>
         <group ref={model} position-y={DESK_Y}>
-          <AnatomyModel />
+          {/* centreY: the camera's target, in the model's own coordinates */}
+          <AnatomyModel centreY={-DESK_Y} />
+          {MODEL.planes && !apart && !arMode && <BodyPlanes />}
         </group>
         <group ref={decor}>
-          <BaseRings />
-          <ContactShadows position={[0, DESK_Y - 0.49, 0]} opacity={0.35} scale={6} blur={2.6} far={4.5} />
+          {/* The desk belongs to the assembled model; separated categories float in a grid. */}
+          {!apart && <BaseRings />}
+          {!apart && <ContactShadows position={[0, DESK_Y - 0.49, 0]} opacity={0.35} scale={6} blur={2.6} far={4.5} />}
         </group>
       </group>
       {!arMode && <SelectedLabel />}
 
-      <OrbitControls makeDefault enabled={!arMode && !gyro} enableDamping dampingFactor={0.08} minDistance={1.6} maxDistance={16} autoRotate={autoRotate && !arMode && !gyro} autoRotateSpeed={1.2} />
+      <OrbitControls makeDefault enabled={!arMode && !gyro} enableDamping dampingFactor={0.08} minDistance={MODEL.wholeBody || MODEL.focusBySize ? 0.5 : 1.6} maxDistance={MODEL.explodeBy === 'category' ? 60 : 16} autoRotate={autoRotate && !arMode && !gyro} autoRotateSpeed={1.2} />
       <CameraRig />
       <CaseScenes />
       <ArController holder={holder} model={model} decor={decor} deskY={DESK_Y} />

@@ -5,7 +5,7 @@ import { CASE_SCENES, type Stage, type Vis, type Vision } from '../clinic/caseSc
 import { useStore } from '../store';
 
 /** Buttons that show a structure on the model (only those the model actually has). */
-function Parts({ keys }: { keys: string[] }) {
+export function Parts({ keys }: { keys: string[] }) {
   const rig = useStore((s) => s.rig);
   const select = useStore((s) => s.select);
   const selected = useStore((s) => s.selected);

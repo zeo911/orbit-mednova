@@ -12,7 +12,9 @@ import { ArOverlay } from './ar/ArOverlay';
 import { ArDialog } from './ar/ArDialog';
 import { detectAR } from './ar/xr';
 import { startQuiz } from './quiz';
+import { openSearchLink } from './deepLink';
 import { CamFeed, CamPrompt, RecenterButton } from './camera/CamUI';
+import { ErpPanel } from './ui/ErpPanel';
 
 export default function App() {
   const rig = useStore((s) => s.rig);
@@ -30,6 +32,7 @@ export default function App() {
       if (!r) return;
       if (!alive) return;
       useStore.getState().setRig(r);
+      openSearchLink();
       // Deep links kept from the old site: #quiz starts the quiz, #ar offers AR.
       if (location.hash === '#quiz') setTimeout(startQuiz, 400);
       if (location.hash === '#ar') {
@@ -49,6 +52,7 @@ export default function App() {
       <TopBar />
       <LeftPanel />
       <InfoPanel />
+      {MODEL.beat && <ErpPanel />}
       <Tooltip />
       <QuizBar />
       <Toast />

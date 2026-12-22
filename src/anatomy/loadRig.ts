@@ -132,13 +132,13 @@ async function loadGlb(url: string, onProgress?: (p: number) => void): Promise<A
   root.add(model);
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
-  const { by, size: target, centred } = MODEL.fit;
+  const { by, size: target, centred, lift = 0 } = MODEL.fit;
   const s = target / ((by === 'height' ? size.y : Math.max(size.x, size.y, size.z)) || 1);
   model.scale.multiplyScalar(s);
   box.setFromObject(model);
   const c = box.getCenter(new THREE.Vector3());
   // Head & neck stands on the desk; a centred model floats at the camera's target (the model group sits at y = -1.75).
-  const minY = centred ? 1.75 - (box.max.y - box.min.y) / 2 : TARGET_MIN_Y;
+  const minY = centred ? 1.75 + lift - (box.max.y - box.min.y) / 2 : TARGET_MIN_Y;
   model.position.add(new THREE.Vector3(-c.x, minY - box.min.y, -c.z));
 
   root.updateMatrixWorld(true);
