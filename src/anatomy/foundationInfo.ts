@@ -373,7 +373,7 @@ const COLOURS: [RegExp, number][] = [
   [/^f-spleen/, 0x8e3f55],
   [/^f-thymus/, 0xd9a28f],
   [/^f-tonsil/, 0xd77f7a],
-  [/^f-ln-/, 0x6fae4f],
+  [/^f-ln-/, 0x0f9a1c],
 ];
 
 /** Colours that carry the course's groupings (axial / appendicular, type of joint). */

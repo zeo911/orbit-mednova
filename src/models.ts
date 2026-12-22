@@ -157,7 +157,7 @@ const FOUNDATION: ModelDef = {
     muscles: 'Example muscles',
     vessels: 'Lymphatic system',
   },
-  layerColors: { organs: '#d9a24f', bones: '#d9cfb8', nerves: '#4fa67a', vessels: '#6fae4f' },
+  layerColors: { organs: '#d9a24f', bones: '#d9cfb8', nerves: '#4fa67a', vessels: '#1fb52e' },
   explodeBy: 'category',
   explode: { skin: 0, muscles: 1.2, vessels: 0.6, nerves: 0.4, organs: 0.5, bones: 0.8 },
   fit: { by: 'height', size: 4.34 },
