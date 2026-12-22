@@ -1,10 +1,12 @@
 /**
  * Anatomy content for the Head & Neck model — the single source of truth.
  * (In the old site this list was copied into both pages; now every page imports it.)
- * Eye & orbit entries are in eyeInfo.ts.
+ * Eye & orbit entries are in eyeInfo.ts, first-year foundation entries in foundationInfo.ts.
  */
 import { MODEL } from '../models';
 import { EYE_INFO } from './eyeInfo';
+import { FOUNDATION_INFO } from './foundationInfo';
+import { HEART_INFO } from './heartInfo';
 
 export type LayerId = 'skin' | 'muscles' | 'vessels' | 'nerves' | 'organs' | 'bones';
 
@@ -32,7 +34,10 @@ const BASE_LAYERS: Layer[] = [
 ];
 
 /** The layers, with names that fit the current model (e.g. "Orbit bones" for the eye). */
-export const LAYERS: Layer[] = BASE_LAYERS.map((l) => ({ ...l, label: MODEL.layerLabels[l.id] ?? l.label }));
+export const LAYERS: Layer[] = BASE_LAYERS.map((l) => {
+  const color = MODEL.layerColors?.[l.id];
+  return { ...l, label: MODEL.layerLabels[l.id] ?? l.label, ...(color ? { color, color2: undefined } : {}) };
+});
 
 export const LAYER_BY_ID = Object.fromEntries(LAYERS.map((l) => [l.id, l])) as Record<LayerId, Layer>;
 
@@ -41,6 +46,8 @@ export const EXPLODE_FACTOR: Record<LayerId, number> = MODEL.explode;
 
 export const INFO: Record<string, StructureInfo> = {
   ...EYE_INFO,
+  ...FOUNDATION_INFO,
+  ...HEART_INFO,
   skin: { name: 'Skin & superficial fascia', sys: 'Integumentary', desc: 'Outer covering of the head and neck. In the neck the superficial fascia also contains the thin platysma muscle and the external jugular vein.', clin: 'Neck incisions are placed along skin-tension (Langer’s) lines so scars heal flat and less visibly.' },
 
   cranium: { name: 'Cranium (calvaria)', sys: 'Skeletal', desc: 'Bony vault built from the frontal, parietal, temporal, occipital, sphenoid and ethmoid bones, joined by fibrous sutures. Protects the brain.', clin: 'The pterion — where four bones meet at the temple — overlies the middle meningeal artery. A fracture here can cause an extradural haematoma.' },

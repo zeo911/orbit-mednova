@@ -6,9 +6,11 @@ import { MODEL } from '../models';
 import { applyExplode, applyHighlight, applyOpacity, applyVisibility, isPickable, matsOf } from '../anatomy/rig';
 import { answerQuiz } from '../quiz';
 import { cutPlane, parkCutPlane } from './cutPlane';
+import { CategoryExplode } from './CategoryExplode';
+import { Heartbeat } from './Heartbeat';
 
 /** The model itself. Clicks and hovers are plain React event props on the 3D object. */
-export function AnatomyModel() {
+export function AnatomyModel({ centreY }: { centreY: number }) {
   const rig = useStore((s) => s.rig);
   const layers = useStore((s) => s.layers);
   const isolated = useStore((s) => s.isolated);
@@ -53,6 +55,8 @@ export function AnatomyModel() {
     // The model can move (AR placement), so the plane follows it every frame.
     if (cutaway) plane.setFromNormalAndCoplanarPoint(keep, rig.pivot).applyMatrix4(rig.root.matrixWorld);
     else parkCutPlane();
+    if (MODEL.explodeBy === 'category') return; // moved by <CategoryExplode>
+    if (MODEL.beat) return; // moved by <Heartbeat>, which also applies the exploded view
     const target = useStore.getState().explode * 1.6;
     if (Math.abs(target - cur.current) < 0.0005) return;
     cur.current += (target - cur.current) * Math.min(1, dt * 8);
@@ -78,6 +82,9 @@ export function AnatomyModel() {
   };
 
   return (
+    <>
+    {MODEL.explodeBy === 'category' && <CategoryExplode rig={rig} centreY={centreY} />}
+    {MODEL.beat && <Heartbeat rig={rig} />}
     <primitive
       object={rig.root}
       onPointerMove={(e: ThreeEvent<PointerEvent>) => {
@@ -103,5 +110,6 @@ export function AnatomyModel() {
         } else select(k);
       }}
     />
+    </>
   );
 }

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../store';
 import { MODEL } from '../models';
 import { detectAR, launchAR } from '../ar/xr';
+import { LINK_QUERY } from '../deepLink';
 import { canUseCamera, isCoarse, recenter, startCamera } from './camera';
 
 /** The camera picture, behind the transparent 3D canvas. */
@@ -18,9 +19,9 @@ export function CamPrompt() {
   const rig = useStore((s) => s.rig);
   const [ar, setAr] = useState(false);
 
-  // Offer the camera on phones once the model is ready (not when a #quiz / #ar link was followed).
+  // Offer the camera on phones once the model is ready (not when a #quiz / #ar or search link was followed).
   useEffect(() => {
-    if (!rig || !isCoarse() || !canUseCamera() || location.hash) return;
+    if (!rig || !isCoarse() || !canUseCamera() || location.hash || LINK_QUERY) return;
     detectAR().then((s) => setAr(s.webxr));
     const t = setTimeout(() => { if (!useStore.getState().camOn) useStore.setState({ camPrompt: true }); }, 700);
     return () => clearTimeout(t);

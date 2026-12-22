@@ -7,7 +7,9 @@ import type * as THREE from 'three';
 import { LAYERS, type LayerId } from './anatomy/data';
 import type { AnatomyRig, LayerState } from './anatomy/rig';
 import { MODEL } from './models';
+import type { PlaneId } from './anatomy/foundationGuide';
 
+export type LeftTab = 'layers' | 'list' | 'clinic' | 'topics';
 export type ViewName = 'home' | 'front' | 'side' | 'back' | 'top';
 
 interface CameraRequest { kind: 'view'; view: ViewName; n: number }
@@ -60,8 +62,17 @@ interface State {
   /** Slice the model open (only for models that define a cut-away). */
   cutaway: boolean;
   caseView: CaseView | null;
+  /** Anatomical planes shown through the body (only for models with `planes`). */
+  planes: PlaneId[];
   autoRotate: boolean;
   panel: 'left' | 'right' | null; // which sheet is open on phones
+  leftTab: LeftTab;
+  /** Heart model: the chambers squeeze in time with the cycle. */
+  beating: boolean;
+  /** Heart model: the ECG and action potential strip is open. */
+  erpOpen: boolean;
+  /** Text in the Structures tab's search box. */
+  structQuery: string;
 
   /** Camera moves are requests the scene picks up (n makes repeated requests distinct). */
   cameraRequest: CameraRequest | FocusRequest | null;
@@ -80,10 +91,15 @@ interface State {
   setExplode: (v: number) => void;
   setCutaway: (on: boolean) => void;
   setCaseView: (v: CaseView | null) => void;
+  togglePlane: (id: PlaneId) => void;
   /** Camera request with an id, for components outside the store. */
   nextRequest: () => number;
   setAutoRotate: (on: boolean) => void;
   setPanel: (p: State['panel']) => void;
+  setLeftTab: (t: LeftTab) => void;
+  setStructQuery: (q: string) => void;
+  setBeating: (on: boolean) => void;
+  setErpOpen: (on: boolean) => void;
   goToView: (view: ViewName) => void;
   focus: (key: string) => void;
   reset: () => void;
@@ -91,7 +107,7 @@ interface State {
 
 const initialLayers = (): LayerState => {
   const s = {} as LayerState;
-  for (const l of LAYERS) s[l.id] = { on: !MODEL.hiddenAtStart?.includes(l.id), op: l.id === 'skin' ? 0.85 : 1 };
+  for (const l of LAYERS) s[l.id] = { on: !MODEL.hiddenAtStart?.includes(l.id), op: MODEL.startOpacity?.[l.id] ?? (l.id === 'skin' ? 0.85 : 1) };
   return s;
 };
 
@@ -123,8 +139,15 @@ export const useStore = create<State>((set, get) => ({
   explode: 0,
   cutaway: false,
   caseView: null,
+  planes: [],
   autoRotate: false,
   panel: null,
+  // #clinic in the address opens the Clinic tab directly.
+  leftTab: MODEL.clinic && location.hash === '#clinic' ? 'clinic' : MODEL.topics ? 'topics' : 'layers',
+  structQuery: '',
+  beating: !!MODEL.beat,
+  // On a phone the strip would cover the heart, so it starts closed behind its button.
+  erpOpen: !!MODEL.beat && window.innerWidth > 960,
   cameraRequest: null,
 
   setRig: (rig) => set({ rig }),
@@ -173,10 +196,18 @@ export const useStore = create<State>((set, get) => ({
     set({ cutaway, ...(cutaway && view ? { cameraRequest: { kind: 'view', view, n: ++req } } : {}) });
   },
   setCaseView: (caseView) => set({ caseView }),
+  togglePlane: (id) => set((s) => (s.planes.includes(id)
+    ? { planes: s.planes.filter((p) => p !== id) }
+    // A plane belongs to the assembled body, so put the model back together.
+    : { planes: [...s.planes, id], explode: 0 })),
   nextRequest: () => ++req,
   setAutoRotate: (autoRotate) => set({ autoRotate }),
   setPanel: (panel) => set({ panel }),
+  setLeftTab: (leftTab) => set({ leftTab }),
+  setStructQuery: (structQuery) => set({ structQuery }),
+  setBeating: (beating) => set({ beating }),
+  setErpOpen: (erpOpen) => set({ erpOpen }),
   goToView: (view) => set({ cameraRequest: { kind: 'view', view, n: ++req } }),
   focus: (key) => set({ cameraRequest: { kind: 'focus', key, n: ++req } }),
-  reset: () => set({ explode: 0, cutaway: false, caseView: null, cameraRequest: { kind: 'view', view: 'home', n: ++req } }),
+  reset: () => set({ explode: 0, cutaway: false, caseView: null, planes: [], cameraRequest: { kind: 'view', view: 'home', n: ++req } }),
 }));

@@ -18,6 +18,25 @@ its muscles, vessels and nerves, the visual pathway back to the optic chiasm, an
 C:\Users\IGFI\blender\blender.exe -b <path>\Z-Anatomy\Startup.blend --factory-startup --python tools\export_eye.py -- public\models\eye.glb 350000
 ```
 
+`foundation.glb` (the **First-Year Foundation** page, `?model=foundation`) comes from the same file too — the whole
+skeleton, the joints, the example muscles and the lymphoid organs:
+
+```powershell
+C:\Users\IGFI\blender\blender.exe -b <path>\Z-Anatomy\Startup.blend --factory-startup --python tools\export_foundation.py -- public\models\foundation.glb 650000
+```
+
+`heart.glb` (the **Heart** page, `?model=heart`) is cut from the same file — the four chambers, the
+valves and papillary muscles, the coronary vessels and the roots of the great vessels. The conduction
+system is **not** in the atlas: the script draws it as simple tubes along the atlas's own septum and
+papillary muscles, so its course is right but its thickness and branching are schematic.
+
+```powershell
+C:\Users\IGFI\blender\blender.exe -b <path>\Z-Anatomy\Startup.blend --factory-startup --python tools\export_heart.py -- public\models\heart.glb
+```
+
+That script writes an uncompressed file; it was then compressed with
+`npx @gltf-transform/cli weld` and `draco`.
+
 Same licence and credit as above. To add another model page, add an entry in `src/models.ts`.
 
 ## Using a different model

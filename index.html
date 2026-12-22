@@ -222,7 +222,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
     .region.live.eye { background: radial-gradient(420px 280px at 80% 10%, rgba(94,224,208,.38), transparent 60%), linear-gradient(160deg, #1d3a44 0%, #172630 70%); }
     .region.live.eye h3 { font-size: 26px; }
     .region.live.eye svg.ico { width: 190px; height: 190px; color: #7fe3d4; }
-    .region.wide { grid-column: span 2; }
+    /* Third live card (First-Year Foundation): a warm bone tint. */
+    .region.live.foundation { background: radial-gradient(420px 280px at 80% 10%, rgba(226,179,111,.36), transparent 60%), linear-gradient(160deg, #3b3226 0%, #251f18 70%); }
+    .region.live.foundation h3 { font-size: 26px; }
+    .region.live.foundation svg.ico { width: 190px; height: 190px; color: #ecc88f; }
+    /* Fourth live card (Heart): a deep red tint. */
+    .region.live.heart { background: radial-gradient(420px 280px at 80% 10%, rgba(226,111,111,.34), transparent 60%), linear-gradient(160deg, #3b2626 0%, #251818 70%); }
+    .region.live.heart h3 { font-size: 26px; }
+    .region.live.heart svg.ico { width: 190px; height: 190px; color: #efa3a3; }
+    .region.wide { grid-column: 1 / -1; }
 
     .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
     .feat { padding: 24px; border-radius: 22px; }
@@ -444,7 +452,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
             <path d="M78 22h8M84 18l3 4-3 4" stroke="#2c6be0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <h3>Peel &amp; quiz</h3>
-          <p>Switch layers off one at a time — skin, muscle, vessels, nerves, organs, bone — then start a quest and find structures against the clock.</p>
+          <p>Switch layers off one at a time — skin, muscle, vessels, nerves, organs, bone — then head back to the 3D view, start a quest and find structures by name.</p>
         </article>
       </div>
     </div>
@@ -456,9 +464,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
       <div class="sec-head reveal">
         <div>
           <span class="eyebrow">Body regions</span>
-          <h2>Head &amp; neck and the eye are live. More regions are on the way.</h2>
+          <h2>Head &amp; neck, the eye, first-year foundation and the beating heart are live. More regions are on the way.</h2>
         </div>
-        <p>Every region comes with tissue layers, labels, short clinical notes and its own quiz.</p>
+        <p>Every live region comes with tissue layers, labels, its own quiz and short clinical notes on key structures.</p>
       </div>
 
       <div class="regions">
@@ -494,15 +502,43 @@ button { font: inherit; color: inherit; cursor: pointer; }
             <path d="M60 18v-8M36 24l-4-7M84 24l4-7" stroke-dasharray="3 3"/>
           </svg>
         </a>
+        <a class="region live foundation reveal" href="head-neck.html?model=foundation">
+          <div>
+            <span class="chip live-chip"><span class="dot" style="background:#2fbf71"></span>Live now</span>
+            <h3 style="margin-top:16px">First-Year Foundation</h3>
+            <p>The whole skeleton with its joints, anatomical planes, example muscles and lymph nodes — with a guide to seven first-year topics.</p>
+          </div>
+          <span class="btn btn-primary btn-sm">Open 3D model
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+          <svg class="ico" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="60" cy="16" r="9"/><path d="M60 25v45M42 34h36M46 42c8 5 20 5 28 0M47 50c8 5 18 5 26 0M50 58c6 4 14 4 20 0"/>
+            <path d="M42 34 32 56l-5 20M78 34l10 22 5 20M48 70h24l-4 9H52z"/><path d="M53 79l-3 20-1 16M67 79l3 20 1 16"/>
+          </svg>
+        </a>
         <div class="region glass soon-card reveal">
           <div><h3>Neuroanatomy</h3><p>Lobes, ventricles, deep nuclei and the circle of Willis.</p></div>
           <div class="meta"><span class="chip soon">Coming soon</span></div>
           <svg class="ico" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M50 18c-8-8-26-4-28 10-10 2-14 16-6 24-4 12 8 22 18 18 4 10 16 10 16 0V18zM50 18c8-8 26-4 28 10 10 2 14 16 6 24 4 12-8 22-18 18-4 10-16 10-16 0"/></svg>
         </div>
+        <a class="region live heart reveal" href="head-neck.html?model=heart">
+          <div>
+            <span class="chip live-chip"><span class="dot" style="background:#2fbf71"></span>Live now</span>
+            <h3 style="margin-top:16px">Beating Heart</h3>
+            <p>The four chambers, valves, coronary vessels and conduction system, beating in time with an ECG and the action potential beside it.</p>
+          </div>
+          <span class="btn btn-primary btn-sm">Open 3D model
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+          <svg class="ico" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M60 96C36 80 22 66 22 46c0-13 10-22 21-22 7 0 12 3 17 9 5-6 10-9 17-9 11 0 21 9 21 22 0 20-14 34-38 50z"/>
+            <path d="M14 60h16l6-14 8 28 7-18 6 10h12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
         <div class="region glass soon-card reveal">
-          <div><h3>Thorax</h3><p>Heart chambers, great vessels, lungs and mediastinum.</p></div>
+          <div><h3>Thorax</h3><p>Lungs, pleura, mediastinum and the chest wall.</p></div>
           <div class="meta"><span class="chip soon">Coming soon</span></div>
-          <svg class="ico" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M50 84C30 70 18 58 18 40c0-12 9-20 19-20 6 0 10 3 13 8 3-5 7-8 13-8 10 0 19 8 19 20 0 18-12 30-32 44z"/></svg>
+          <svg class="ico" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M50 20v38M34 30c-9 6-14 18-13 34 8 3 17 1 22-5V34zM66 30c9 6 14 18 13 34-8 3-17 1-22-5V34z"/></svg>
         </div>
         <div class="region glass soon-card reveal">
           <div><h3>Abdomen &amp; Pelvis</h3><p>GI tract, liver, kidneys and the pelvic floor.</p></div>
@@ -531,7 +567,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
         <article class="feat glass reveal">
           <div class="ic" style="background:rgba(44,107,224,.14);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></div>
           <h3>Layer peeling</h3>
-          <p>Toggle or fade six tissue layers to see what lies under what — exactly like a dissection.</p>
+          <p>Toggle or fade tissue layers — six in Head &amp; Neck and five in the eye, the foundation model and the heart — to see what lies under what, just like a dissection.</p>
         </article>
         <article class="feat glass reveal">
           <div class="ic" style="background:rgba(238,116,24,.14);color:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg></div>
@@ -541,12 +577,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
         <article class="feat glass reveal">
           <div class="ic" style="background:rgba(217,58,63,.13);color:#c8343a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="5"/></svg></div>
           <h3>Clinical notes</h3>
-          <p>Every structure carries a short description and a clinical note to link anatomy with the ward.</p>
+          <p>Key structures carry a short description and a clinical note to link anatomy with the ward.</p>
         </article>
         <article class="feat glass reveal">
           <div class="ic" style="background:rgba(47,191,113,.15);color:#1f9a58"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div>
           <h3>Find-it quests</h3>
-          <p>Ten-round quizzes ask you to tap the right structure. Build streaks and beat your best score.</p>
+          <p>Ten-round quizzes ask you to tap the right structure. Get it on the first try to score, then beat your best.</p>
         </article>
       </div>
 
@@ -554,7 +590,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
         <div>
           <h2>Put a skull on your desk in ten seconds.</h2>
           <p>Open the Head &amp; Neck model on your phone and tap <b>View in AR</b>.</p>
-          <p class="compat">AR runs in Chrome on ARCore-supported Android phones, in Safari on iPhone and iPad (Apple Quick Look), and in WebXR headsets such as Meta Quest. On every other device you get the full interactive 3D model.</p>
+          <p class="compat">AR runs in Chrome on ARCore-supported Android phones, in Safari on iPhone and iPad (Apple Quick Look), and in WebXR headsets such as Meta Quest. On iPhone and iPad, choose your layers before you open AR. On every other device you get the full interactive 3D model.</p>
         </div>
         <div class="cta-right">
           <div class="qr-card">
@@ -645,7 +681,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     try { if (/^https?:$/.test(location.protocol)) url = new URL(box.getAttribute('data-target') || 'head-neck.html', location.href).href; } catch (e) {}
     if (!url || typeof qrcode !== 'function') {
       box.textContent = 'QR appears when the site is opened from a web address';
-      if (note) note.textContent = 'Run serve.ps1 or put the site online (see HOW-TO-RUN.txt).';
+      if (note) note.textContent = 'Run the site with npm run dev or put it online (see README.md). The code also needs an internet connection.';
       if (dl) dl.hidden = true;
       return;
     }
@@ -655,7 +691,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
     if (note) {
       note.textContent = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
-        ? 'This code points to localhost, which only opens on this computer. Use Wi-Fi mode or put the site online (see HOW-TO-RUN.txt) and it updates itself.'
+        ? 'This code points to localhost, which only opens on this computer. Put the site online (see README.md) and it updates itself.'
         : url;
     }
     if (dl) dl.addEventListener('click', function () {

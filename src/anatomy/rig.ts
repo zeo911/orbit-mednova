@@ -7,6 +7,7 @@
  */
 import * as THREE from 'three';
 import { EXPLODE_FACTOR, type LayerId } from './data';
+import { MODEL } from '../models';
 
 export type LayerState = Record<LayerId, { on: boolean; op: number }>;
 
@@ -134,11 +135,23 @@ export function applyHighlight(rig: AnatomyRig, selected: string | null, hovered
   }
 }
 
-/** World-space centre of a structure (all its meshes). */
-export function centerOf(rig: AnatomyRig, key: string, target = new THREE.Vector3()) {
+/**
+ * World-space box around a structure (all its meshes). In a whole-body model a paired structure
+ * is represented by its right side: the middle of both would be empty space.
+ */
+export function boxOf(rig: AnatomyRig, key: string) {
   const box = new THREE.Box3();
   rig.root.updateMatrixWorld(true);
-  for (const m of rig.byKey.get(key) ?? []) box.expandByObject(m);
+  const all = rig.byKey.get(key) ?? [];
+  const side = (m: THREE.Mesh) => /\.([lr])$/.exec((m.userData.sourceName as string | undefined) ?? '')?.[1];
+  const right = MODEL.wholeBody && all.every(side) ? all.filter((m) => side(m) === 'r') : [];
+  for (const m of right.length ? right : all) box.expandByObject(m);
+  return box;
+}
+
+/** World-space centre of a structure. */
+export function centerOf(rig: AnatomyRig, key: string, target = new THREE.Vector3()) {
+  const box = boxOf(rig, key);
   return box.isEmpty() ? target.set(0, 0, 0) : box.getCenter(target);
 }
 

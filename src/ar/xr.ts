@@ -65,6 +65,8 @@ async function exportUSDZ(): Promise<string> {
   if (usdzUrl && key === usdzKey) return usdzUrl;
 
   const copy = rig.root.clone(true);
+  // Separated categories face the screen, not the room, so AR gets the assembled model.
+  for (const o of copy.children) if (o.name.startsWith('category-')) o.position.set(0, 0, 0);
   const drop: THREE.Object3D[] = [];
   copy.traverse((o) => {
     // Hidden parts and the hologram skin (a custom shader Quick Look can't show) are left out.

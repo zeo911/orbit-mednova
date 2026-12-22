@@ -129,13 +129,15 @@ function guessLayer(n: string): LayerId {
 
 /** "Sternocleidomastoid muscle.L" / "(Deep branch of …).r" → "sternocleidomastoid muscle" (sides merge into one structure). */
 export function normalizeName(raw: string): string {
-  return raw
+  const n = raw
     .toLowerCase()
     .replace(/\.\d{3}$/, '') // Blender duplicate suffix ".001"
     .replace(/\.(l|r|j|el|er|ol|or)$/, '') // Z-Anatomy side / joint suffixes
     .replace(/[()]/g, ' ')
-    .replace(/[_\-.]+/g, ' ')
-    .replace(/\b(left|right|sin|dex|dexter|sinister)\b/g, ' ')
+    .replace(/[_\-.]+/g, ' ');
+  // Sides usually merge into one structure — but not in the heart, where left and right are
+  // different chambers, valves and bundle branches.
+  return (MODEL.keepSides ? n : n.replace(/\b(left|right|sin|dex|dexter|sinister)\b/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -148,7 +150,12 @@ export function mapMeshName(raw: string, sourceLayer?: LayerId): { key: string; 
   const n = normalizeName(raw);
   if (sourceLayer === 'skin') return { key: 'skin', layer: 'skin' };
   const kind = kindOf(n);
-  for (const [re, key, layer] of [...MODEL.rules, ...RULES]) {
+  // The model's own rules are explicit, so when the file's layers are trusted they are not
+  // second-guessed by the kind of name ("Great cardiac vein" is a coronary vessel, not a layer).
+  if (MODEL.trustLayer && sourceLayer) {
+    for (const [re, key] of MODEL.rules) if (re.test(n)) return { key, layer: sourceLayer };
+  }
+  for (const [re, key, layer] of [...(MODEL.trustLayer ? [] : MODEL.rules), ...RULES]) {
     if (kind && layer !== kind) continue;
     if (re.test(n)) return { key, layer };
   }

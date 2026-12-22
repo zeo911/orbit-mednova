@@ -1,8 +1,10 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { LAYERS, infoOf, type Layer } from '../anatomy/data';
+import { searchStructures } from '../anatomy/search';
 import { useStore } from '../store';
 import { MODEL } from '../models';
 import { ClinicTab } from './ClinicTab';
+import { PlaneToggles, TopicsTab } from './TopicsTab';
 
 /** Only the layers the loaded model actually has (the eye has no skin, for example). */
 export function usePresentLayers(): Layer[] {
@@ -29,6 +31,7 @@ function LayersTab() {
   const cutaway = useStore((s) => s.cutaway);
   const setCutaway = useStore((s) => s.setCutaway);
   const present = usePresentLayers();
+  const byCategory = MODEL.explodeBy === 'category';
 
   return (
     <div className="pane">
@@ -51,9 +54,9 @@ function LayersTab() {
       })}
 
       <div className="explode">
-        <span>Explode layers</span>
+        <span>{byCategory ? 'Separate by category' : 'Explode layers'}</span>
         <input type="range" min={0} max={1} step={0.01} value={explode} style={rangeStyle(explode)}
-          aria-label="Explode layers apart" onChange={(e) => setExplode(+e.target.value)} />
+          aria-label={byCategory ? 'Separate the model by category' : 'Explode layers apart'} onChange={(e) => setExplode(+e.target.value)} />
       </div>
       {MODEL.cutaway && (
         <div className="layer cut">
@@ -66,6 +69,7 @@ function LayersTab() {
           </label>
         </div>
       )}
+      {MODEL.planes && <PlaneToggles />}
       <button className="btn wide" onClick={showAll}>Show everything</button>
     </div>
   );
@@ -75,16 +79,16 @@ function StructuresTab() {
   const rig = useStore((s) => s.rig);
   const selected = useStore((s) => s.selected);
   const select = useStore((s) => s.select);
-  const [q, setQ] = useState('');
+  const q = useStore((s) => s.structQuery);
+  const setQ = useStore((s) => s.setStructQuery);
 
   const groups = useMemo(() => {
     if (!rig) return [];
-    const f = q.trim().toLowerCase();
+    const found = searchStructures(rig, q).keys;
     return LAYERS.map((l) => ({
       layer: l,
-      keys: rig.keys
+      keys: found
         .filter((k) => rig.layerOf(k) === l.id)
-        .filter((k) => !f || infoOf(k).name.toLowerCase().includes(f) || infoOf(k).sys.toLowerCase().includes(f))
         .sort((a, b) => infoOf(a).name.localeCompare(infoOf(b).name)),
     })).filter((g) => g.keys.length);
   }, [rig, q]);
@@ -108,17 +112,18 @@ function StructuresTab() {
 }
 
 export function LeftPanel() {
-  // #clinic in the address opens the Clinic tab directly.
-  const [tab, setTab] = useState<'layers' | 'list' | 'clinic'>(MODEL.clinic && location.hash === '#clinic' ? 'clinic' : 'layers');
+  const tab = useStore((s) => s.leftTab);
+  const setTab = useStore((s) => s.setLeftTab);
   const panel = useStore((s) => s.panel);
   return (
     <aside className={`panel left glass ${panel === 'left' ? 'open' : ''}`}>
       <div className="tabs" role="tablist">
+        {MODEL.topics && <button role="tab" aria-selected={tab === 'topics'} onClick={() => setTab('topics')}>{MODEL.topicsLabel ?? 'Topics'}</button>}
         <button role="tab" aria-selected={tab === 'layers'} onClick={() => setTab('layers')}>Layers</button>
         <button role="tab" aria-selected={tab === 'list'} onClick={() => setTab('list')}>Structures</button>
         {MODEL.clinic && <button role="tab" aria-selected={tab === 'clinic'} onClick={() => setTab('clinic')}>Clinic</button>}
       </div>
-      {tab === 'layers' ? <LayersTab /> : tab === 'list' ? <StructuresTab /> : MODEL.clinic && <ClinicTab clinic={MODEL.clinic} />}
+      {tab === 'layers' ? <LayersTab /> : tab === 'list' ? <StructuresTab /> : tab === 'topics' ? MODEL.topics && <TopicsTab topics={MODEL.topics} /> : MODEL.clinic && <ClinicTab clinic={MODEL.clinic} />}
     </aside>
   );
 }
