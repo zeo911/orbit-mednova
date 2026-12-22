@@ -204,6 +204,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 .ar-overlay { display: none; }
 body.in-ar { background: transparent; }
 body.in-ar .topbar, body.in-ar .panel, body.in-ar .disclaimer, body.in-ar .quizbar, body.in-ar .loader { display: none; }
+/* In AR the traces are drawn inside the overlay instead (.ar-trace); the page's own strip would cover the room. */
+body.in-ar .erp, body.in-ar .erp-tab { display: none; }
 body.in-ar .ar-overlay {
   display: flex; flex-direction: column; justify-content: space-between; position: fixed; inset: 0; z-index: 50;
   padding: max(12px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom)); font-family: var(--font); color: var(--ink);
@@ -302,7 +304,28 @@ body.cam-on .cam-feed { display: block; }
 .erp-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
 .linkish { border: 0; background: transparent; padding: 0; font-weight: 700; color: var(--blue); text-decoration: underline; }
 .erp-tab { position: absolute; z-index: 6; bottom: 42px; left: 50%; transform: translateX(-50%); border: 1px solid var(--glass-border); padding: 8px 16px; font-size: 13px; font-weight: 700; }
-body.cam-on .erp, body.cam-on .erp-tab { display: none; }
+/* Camera mode keeps the compact band, over the picture, so the heart is never hidden by it. */
+.erp.compact { padding: 6px 8px 4px; max-width: 560px; }
+.erp.compact .erp-canvas { height: 104px; margin: 0; }
+.erp.over-cam { background: rgba(16, 20, 28, 0.62); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: var(--radius); backdrop-filter: blur(8px); }
+.erp.over-cam .btn { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.25); color: #f4f1ea; }
+.erp.over-cam .erp-cells { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); }
+.erp.over-cam .erp-cells button { color: #cbc4b6; }
+.erp.over-cam .erp-cells button[aria-selected='true'] { background: #2a72e0; color: #fff; }
+.erp.over-cam .close { color: #e8e2d6; }
+.erp-mini-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.erp-mini-row .btn { padding: 4px 10px; font-size: 12px; }
+.erp-mini-row .close { position: static; margin-left: auto; font-size: 20px; }
+/* The band of traces inside the AR overlay. */
+.ar-trace { margin: auto 0 8px; background: rgba(16, 20, 28, 0.62); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px; padding: 4px 6px; }
+.ar-trace .erp-canvas { display: block; width: 100%; height: 96px; }
+/* A phone held sideways has little height: the band goes to one side, so the heart keeps the middle. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .erp.compact { left: 10px; right: auto; margin: 0; width: min(54vw, 430px); bottom: 10px; }
+  .erp.compact .erp-canvas { height: 74px; }
+  .ar-trace { width: min(54vw, 430px); margin-right: auto; }
+  .ar-trace .erp-canvas { height: 70px; }
+}
 @media (max-width: 1100px) { .erp { left: 14px; right: 14px; } }
 @media (max-width: 960px) {
   .erp { bottom: 54px; padding: 8px 10px 6px; max-height: 52vh; overflow-y: auto; }

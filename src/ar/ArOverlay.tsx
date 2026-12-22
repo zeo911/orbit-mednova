@@ -8,6 +8,9 @@ import { useStore } from '../store';
 import { arGesture } from './gesture';
 import { endWebXR } from './xr';
 import { usePresentLayers } from '../ui/LeftPanel';
+import { Trace } from '../ui/Trace';
+import { CELLS } from '../anatomy/heartPhys';
+import { MODEL } from '../models';
 
 const AR_LAYERS: [LayerId, string][] = [['skin', 'Skin'], ['muscles', 'Muscles'], ['vessels', 'Vessels'], ['nerves', 'Nerves'], ['organs', 'Organs'], ['bones', 'Bones']];
 
@@ -18,6 +21,9 @@ export function ArOverlay() {
   const selected = useStore((s) => s.selected);
   const layers = useStore((s) => s.layers);
   const explode = useStore((s) => s.explode);
+  const arTrace = useStore((st) => st.arTrace);
+  const cellId = useStore((st) => st.erpCell);
+  const coupling = useStore((st) => st.erpCoupling);
   const s = useStore.getState;
   const present = new Set(usePresentLayers().map((l) => l.id));
 
@@ -47,11 +53,22 @@ export function ArOverlay() {
         arMode && <p className="ar-hint">Pinch to resize · twist with two fingers to rotate</p>
       )}
 
+      {/* A thin band of traces, so the heart in the room stays in view behind it. */}
+      {MODEL.beat && arTrace && (
+        <div className="ar-trace">
+          {/* Drawn every frame only during AR; the overlay is hidden the rest of the time. */}
+          <Trace cell={CELLS.find((c) => c.id === cellId)!} coupling={coupling} compact dark live={arMode} className="erp-canvas" />
+        </div>
+      )}
+
       <div className="ar-bottom">
         <button className="ar-btn" onClick={() => turn(-Math.PI / 8)} aria-label="Rotate left">⟲</button>
         <button className="ar-btn" onClick={() => turn(Math.PI / 8)} aria-label="Rotate right">⟳</button>
         <button className="ar-btn" onClick={() => zoom(0.8)} aria-label="Smaller">−</button>
         <button className="ar-btn" onClick={() => zoom(1.25)} aria-label="Bigger">+</button>
+        {MODEL.beat && (
+          <button className={`ar-btn ${arTrace ? 'on' : ''}`} onClick={() => s().setArTrace(!arTrace)}>ECG</button>
+        )}
         <button className={`ar-btn ${explode > 0.5 ? 'on' : ''}`} onClick={() => s().setExplode(explode > 0.5 ? 0 : 1)}>Explode</button>
         {AR_LAYERS.filter(([id]) => present.has(id)).map(([id, label]) => (
           <button key={id} className={`ar-btn ${layers[id].on ? 'on' : ''}`} onClick={() => s().setLayerOn(id, !layers[id].on)}>{label}</button>
