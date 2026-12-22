@@ -71,6 +71,12 @@ interface State {
   beating: boolean;
   /** Heart model: the ECG and action potential strip is open. */
   erpOpen: boolean;
+  /** Which cell's action potential the strip draws. */
+  erpCell: 'ventricle' | 'atrium' | 'sanode';
+  /** Coupling interval (ms) of the premature stimulus in the strip. */
+  erpCoupling: number;
+  /** Show the thin band of traces over the camera picture in AR. */
+  arTrace: boolean;
   /** Text in the Structures tab's search box. */
   structQuery: string;
 
@@ -100,6 +106,9 @@ interface State {
   setStructQuery: (q: string) => void;
   setBeating: (on: boolean) => void;
   setErpOpen: (on: boolean) => void;
+  setErpCell: (id: State['erpCell']) => void;
+  setErpCoupling: (ms: number) => void;
+  setArTrace: (on: boolean) => void;
   goToView: (view: ViewName) => void;
   focus: (key: string) => void;
   reset: () => void;
@@ -148,6 +157,9 @@ export const useStore = create<State>((set, get) => ({
   beating: !!MODEL.beat,
   // On a phone the strip would cover the heart, so it starts closed behind its button.
   erpOpen: !!MODEL.beat && window.innerWidth > 960,
+  erpCell: 'ventricle',
+  erpCoupling: 200,
+  arTrace: true,
   cameraRequest: null,
 
   setRig: (rig) => set({ rig }),
@@ -207,6 +219,9 @@ export const useStore = create<State>((set, get) => ({
   setStructQuery: (structQuery) => set({ structQuery }),
   setBeating: (beating) => set({ beating }),
   setErpOpen: (erpOpen) => set({ erpOpen }),
+  setErpCell: (erpCell) => set({ erpCell }),
+  setErpCoupling: (erpCoupling) => set({ erpCoupling }),
+  setArTrace: (arTrace) => set({ arTrace }),
   goToView: (view) => set({ cameraRequest: { kind: 'view', view, n: ++req } }),
   focus: (key) => set({ cameraRequest: { kind: 'focus', key, n: ++req } }),
   reset: () => set({ explode: 0, cutaway: false, caseView: null, planes: [], cameraRequest: { kind: 'view', view: 'home', n: ++req } }),
